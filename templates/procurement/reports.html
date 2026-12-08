@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="mb-4">
+  <a href="{% url 'procurement:index' %}" class="text-xs font-medium text-[#143D2B] hover:text-[#2A6F68]">
+    &larr; Back to Procurement
+  </a>
+</div>
+
+<div class="mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+  <div>
+    <h1 class="text-xl font-semibold tracking-tight text-[#1A201D]">{{ page_title }}</h1>
+    <p class="mt-1 text-sm text-[#5C6660]">{{ page_subtitle }}</p>
+  </div>
+  <span class="px-2.5 py-1 text-xs font-medium rounded border border-[#E3E6E3] bg-white text-[#5C6660] tabular-nums">
+    Open POs: {{ incoming_supply.open_orders|default:0 }} ({{ incoming_supply.expected_units|default:0 }} units incoming)
+  </span>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+  <!-- Facility-wise -->
+  <section class="bg-white border border-[#E3E6E3] rounded overflow-hidden">
+    <div class="px-5 py-3.5 border-b border-[#EEF0EE]"><h2 class="text-sm font-semibold text-[#1A201D]">Facility-Wise Requirements</h2></div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-xs tabular-nums">
+        <thead><tr class="bg-[#F7F8F6] border-b border-[#E3E6E3] text-[11px] font-semibold uppercase text-[#5C6660]"><th class="py-2 px-4">Facility</th><th class="py-2 px-3 text-right">Recs</th><th class="py-2 px-3 text-right">Crit</th><th class="py-2 px-3 text-right">Order Qty</th><th class="py-2 px-4 text-right">Est. Cost</th></tr></thead>
+        <tbody class="divide-y divide-[#EEF0EE]">
+          {% for row in by_facility %}
+            <tr>
+              <td class="py-2 px-4 font-medium">{{ row.facility_id }} · {{ row.facility__facility_name }}</td>
+              <td class="py-2 px-3 text-right">{{ row.rec_count }}</td>
+              <td class="py-2 px-3 text-right text-[#B91C1C]">{{ row.critical_count }}</td>
+              <td class="py-2 px-3 text-right font-medium">{{ row.total_qty }}</td>
+              <td class="py-2 px-4 text-right">{{ row.total_cost|floatformat:2|default:"—" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Supplier-wise -->
+  <section class="bg-white border border-[#E3E6E3] rounded overflow-hidden">
+    <div class="px-5 py-3.5 border-b border-[#EEF0EE]"><h2 class="text-sm font-semibold text-[#1A201D]">Supplier-Wise Recommended Orders</h2></div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-xs tabular-nums">
+        <thead><tr class="bg-[#F7F8F6] border-b border-[#E3E6E3] text-[11px] font-semibold uppercase text-[#5C6660]"><th class="py-2 px-4">Supplier</th><th class="py-2 px-3 text-right">Recs</th><th class="py-2 px-3 text-right">Order Qty</th><th class="py-2 px-4 text-right">Est. Cost</th></tr></thead>
+        <tbody class="divide-y divide-[#EEF0EE]">
+          {% for row in by_supplier %}
+            <tr>
+              <td class="py-2 px-4 font-medium">{% if row.selected_supplier_id %}{{ row.selected_supplier_id }} · {{ row.selected_supplier__supplier_name }}{% else %}No eligible supplier{% endif %}</td>
+              <td class="py-2 px-3 text-right">{{ row.rec_count }}</td>
+              <td class="py-2 px-3 text-right font-medium">{{ row.total_qty }}</td>
+              <td class="py-2 px-4 text-right">{{ row.total_cost|floatformat:2|default:"—" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- Medicine-wise & Critical Unresolved -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+  <section class="bg-white border border-[#E3E6E3] rounded overflow-hidden">
+    <div class="px-5 py-3.5 border-b border-[#EEF0EE]"><h2 class="text-sm font-semibold text-[#1A201D]">Top Medicines by Procurement Volume</h2></div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-xs tabular-nums">
+        <thead><tr class="bg-[#F7F8F6] border-b border-[#E3E6E3] text-[11px] font-semibold uppercase text-[#5C6660]"><th class="py-2 px-4">Medicine</th><th class="py-2 px-3 text-right">Sites</th><th class="py-2 px-3 text-right">Order Qty</th><th class="py-2 px-4 text-right">Est. Cost</th></tr></thead>
+        <tbody class="divide-y divide-[#EEF0EE]">
+          {% for row in by_medicine %}
+            <tr>
+              <td class="py-2 px-4 font-medium">{{ row.medicine_id }} · {{ row.medicine__medicine_name }}</td>
+              <td class="py-2 px-3 text-right">{{ row.rec_count }}</td>
+              <td class="py-2 px-3 text-right font-medium">{{ row.total_qty }}</td>
+              <td class="py-2 px-4 text-right">{{ row.total_cost|floatformat:2|default:"—" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="bg-white border border-[#E3E6E3] rounded overflow-hidden">
+    <div class="px-5 py-3.5 border-b border-[#EEF0EE]"><h2 class="text-sm font-semibold text-[#1A201D]">Critical Shortages Unresolved by Redistribution</h2></div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-xs tabular-nums">
+        <thead><tr class="bg-[#F7F8F6] border-b border-[#E3E6E3] text-[11px] font-semibold uppercase text-[#5C6660]"><th class="py-2 px-4">Rec</th><th class="py-2 px-3">Facility / Medicine</th><th class="py-2 px-4 text-right">Shortage Qty</th></tr></thead>
+        <tbody class="divide-y divide-[#EEF0EE]">
+          {% for rec in critical_unresolved %}
+            <tr>
+              <td class="py-2 px-4 font-medium text-[#143D2B]"><a href="{% url 'procurement:detail' rec.recommendation_id %}" class="hover:underline">{{ rec.recommendation_id }}</a></td>
+              <td class="py-2 px-3">{{ rec.facility_id }} · {{ rec.medicine.medicine_name }}</td>
+              <td class="py-2 px-4 text-right font-semibold text-[#B91C1C]">{{ rec.required_quantity }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3" class="py-6 px-4 text-center text-[#5C6660]">No unresolved critical shortages.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

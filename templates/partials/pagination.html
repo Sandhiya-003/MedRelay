@@ -1,0 +1,36 @@
+{% if page_obj.paginator.num_pages > 1 %}
+<div class="px-4 py-3 border-t border-[#E3E6E3] bg-[#F7F8F6] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-[#5C6660]">
+  <p class="tabular-nums">
+    Showing <span class="font-medium text-[#1A201D]">{{ page_obj.start_index }}</span>–<span class="font-medium text-[#1A201D]">{{ page_obj.end_index }}</span>
+    of <span class="font-medium text-[#1A201D]">{{ page_obj.paginator.count }}</span> records
+  </p>
+
+  <nav class="flex items-center gap-1" aria-label="Pagination">
+    {% if page_obj.has_previous %}
+      <a href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.previous_page_number }}"
+         class="px-2.5 py-1 rounded border border-[#E3E6E3] bg-white text-[#1A201D] hover:bg-[#EDF0ED]">
+        Previous
+      </a>
+    {% else %}
+      <span class="px-2.5 py-1 rounded border border-[#E3E6E3] bg-[#F4F6F4] text-[#94A39B] cursor-not-allowed">
+        Previous
+      </span>
+    {% endif %}
+
+    <span class="px-2.5 py-1 tabular-nums text-[#1A201D] font-medium">
+      Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+    </span>
+
+    {% if page_obj.has_next %}
+      <a href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.next_page_number }}"
+         class="px-2.5 py-1 rounded border border-[#E3E6E3] bg-white text-[#1A201D] hover:bg-[#EDF0ED]">
+        Next
+      </a>
+    {% else %}
+      <span class="px-2.5 py-1 rounded border border-[#E3E6E3] bg-[#F4F6F4] text-[#94A39B] cursor-not-allowed">
+        Next
+      </span>
+    {% endif %}
+  </nav>
+</div>
+{% endif %}

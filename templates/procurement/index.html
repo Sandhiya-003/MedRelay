@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+  <div>
+    <h1 class="text-xl font-semibold tracking-tight text-[#1A201D]">{{ page_title }}</h1>
+    <p class="mt-1 text-sm text-[#5C6660]">{{ page_subtitle }}</p>
+  </div>
+  <div class="flex items-center gap-2 self-start sm:self-auto">
+    <a href="{% url 'procurement:reports' %}" class="px-3 py-1.5 text-xs font-medium rounded border border-[#E3E6E3] bg-white text-[#1A201D] hover:bg-[#F7F8F6]">
+      Planning Reports
+    </a>
+    <a href="{% url 'procurement:export' %}{% if query_string %}?{{ query_string }}{% endif %}" class="px-3 py-1.5 text-xs font-medium rounded bg-[#143D2B] text-white hover:bg-[#0F2F21]">
+      Export CSV
+    </a>
+  </div>
+</div>
+
+<!-- Overview Metrics -->
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-6">
+  <div class="bg-white border border-[#E3E6E3] rounded p-4">
+    <p class="text-[11px] font-medium text-[#5C6660]">Open Recommendations</p>
+    <p class="mt-1.5 text-xl font-semibold text-[#1A201D] tabular-nums">{{ open_count }}</p>
+  </div>
+  <div class="bg-white border border-[#E3E6E3] rounded p-4">
+    <p class="text-[11px] font-medium text-[#5C6660]">Critical Shortages</p>
+    <p class="mt-1.5 text-xl font-semibold text-[#B91C1C] tabular-nums">{{ critical_count }}</p>
+  </div>
+  <div class="bg-white border border-[#E3E6E3] rounded p-4">
+    <p class="text-[11px] font-medium text-[#5C6660]">Awaiting Approval</p>
+    <p class="mt-1.5 text-xl font-semibold text-[#B45309] tabular-nums">{{ awaiting_approval }}</p>
+  </div>
+  <div class="bg-white border border-[#E3E6E3] rounded p-4">
+    <p class="text-[11px] font-medium text-[#5C6660]">Approved Value (INR)</p>
+    <p class="mt-1.5 text-xl font-semibold text-[#143D2B] tabular-nums">{{ approved_value|floatformat:2 }}</p>
+  </div>
+  <div class="bg-white border border-[#E3E6E3] rounded p-4">
+    <p class="text-[11px] font-medium text-[#5C6660]">Outstanding POs</p>
+    <p class="mt-1.5 text-xl font-semibold text-[#2A6F68] tabular-nums">{{ outstanding_po_count }}</p>
+  </div>
+  <div class="bg-white border border-[#E3E6E3] rounded p-4">
+    <p class="text-[11px] font-medium text-[#5C6660]">Expected Incoming Qty</p>
+    <p class="mt-1.5 text-xl font-semibold text-[#1A201D] tabular-nums">{{ expected_incoming_qty }}</p>
+  </div>
+</section>
+
+<!-- Filters -->
+<form method="get" class="mb-4 bg-white border border-[#E3E6E3] rounded p-4">
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+    <div>
+      <label for="proc-search" class="block text-[11px] font-medium text-[#5C6660] mb-1">Search</label>
+      <input id="proc-search" type="search" name="q" value="{{ search_query }}" placeholder="ID, medicine, or facility..."
+             class="w-full h-9 px-3 text-xs bg-[#F7F8F6] border border-[#E3E6E3] rounded text-[#1A201D]" />
+    </div>
+    <div>
+      <label for="proc-facility" class="block text-[11px] font-medium text-[#5C6660] mb-1">Facility</label>
+      <select id="proc-facility" name="facility" class="w-full h-9 px-2.5 text-xs bg-white border border-[#E3E6E3] rounded">
+        <option value="">All Facilities</option>
+        {% for fac in facilities %}
+          <option value="{{ fac.facility_id }}" {% if facility_filter == fac.facility_id %}selected{% endif %}>
+            {{ fac.facility_id }} · {{ fac.facility_name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="proc-category" class="block text-[11px] font-medium text-[#5C6660] mb-1">Category</label>
+      <select id="proc-category" name="category" class="w-full h-9 px-2.5 text-xs bg-white border border-[#E3E6E3] rounded">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+          <option value="{{ cat }}" {% if category_filter == cat %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="proc-supplier" class="block text-[11px] font-medium text-[#5C6660] mb-1">Supplier</label>
+      <select id="proc-supplier" name="supplier" class="w-full h-9 px-2.5 text-xs bg-white border border-[#E3E6E3] rounded">
+        <option value="">All Suppliers</option>
+        {% for sup in suppliers %}
+          <option value="{{ sup.supplier_id }}" {% if supplier_filter == sup.supplier_id %}selected{% endif %}>
+            {{ sup.supplier_id }} · {{ sup.supplier_name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="proc-risk" class="block text-[11px] font-medium text-[#5C6660] mb-1">Risk Level</label>
+      <select id="proc-risk" name="risk" class="w-full h-9 px-2.5 text-xs bg-white border border-[#E3E6E3] rounded">
+        <option value="">All Risks</option>
+        {% for val, label in risk_choices %}
+          <option value="{{ val }}" {% if risk_filter == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="proc-status" class="block text-[11px] font-medium text-[#5C6660] mb-1">Status</label>
+      <select id="proc-status" name="status" class="w-full h-9 px-2.5 text-xs bg-white border border-[#E3E6E3] rounded">
+        <option value="">All Statuses</option>
+        {% for val, label in status_choices %}
+          <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="proc-sort" class="block text-[11px] font-medium text-[#5C6660] mb-1">Sort By</label>
+      <select id="proc-sort" name="sort" class="w-full h-9 px-2.5 text-xs bg-white border border-[#E3E6E3] rounded">
+        <option value="">Default (Facility)</option>
+        <option value="qty_desc" {% if sort_param == 'qty_desc' %}selected{% endif %}>Order Qty (Highest)</option>
+        <option value="cost_desc" {% if sort_param == 'cost_desc' %}selected{% endif %}>Estimated Cost (Highest)</option>
+        <option value="delivery_asc" {% if sort_param == 'delivery_asc' %}selected{% endif %}>Delivery Date (Earliest)</option>
+      </select>
+    </div>
+    <div class="flex items-end gap-2">
+      <button type="submit" class="h-9 px-4 text-xs font-medium rounded bg-[#143D2B] text-white hover:bg-[#0F2F21]">Apply</button>
+      {% if search_query or facility_filter or category_filter or risk_filter or supplier_filter or status_filter or sort_param %}
+        <a href="{% url 'procurement:index' %}" class="h-9 px-3 inline-flex items-center text-xs font-medium rounded border border-[#E3E6E3] bg-white text-[#2E3833]">Reset</a>
+      {% endif %}
+    </div>
+  </div>
+</form>
+
+<!-- Recommendations Table -->
+<section class="bg-white border border-[#E3E6E3] rounded overflow-hidden">
+  <div class="overflow-x-auto mr-scroll">
+    <table class="w-full text-left border-collapse">
+      <thead>
+        <tr class="bg-[#F7F8F6] border-b border-[#E3E6E3] text-[11px] font-semibold uppercase tracking-wider text-[#5C6660]">
+          <th class="py-2.5 px-4">ID / Facility</th>
+          <th class="py-2.5 px-3">Medicine</th>
+          <th class="py-2.5 px-3 text-right">Usable</th>
+          <th class="py-2.5 px-3 text-right">Shortage</th>
+          <th class="py-2.5 px-3 text-right">Rec. Order</th>
+          <th class="py-2.5 px-3">Supplier</th>
+          <th class="py-2.5 px-3">Exp. Delivery</th>
+          <th class="py-2.5 px-3 text-right">Est. Cost (INR)</th>
+          <th class="py-2.5 px-3">Risk</th>
+          <th class="py-2.5 px-4">Status</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-[#EEF0EE] text-xs">
+        {% for rec in page_obj %}
+          <tr class="hover:bg-[#F7F8F6]/70">
+            <td class="py-3 px-4">
+              <a href="{% url 'procurement:detail' rec.recommendation_id %}" class="font-medium text-[#143D2B] hover:underline">{{ rec.recommendation_id }}</a>
+              <p class="text-[11px] text-[#5C6660]">{{ rec.facility_id }} · {{ rec.facility.facility_name }}</p>
+            </td>
+            <td class="py-3 px-3">
+              <a href="{% url 'procurement:detail' rec.recommendation_id %}" class="font-medium text-[#1A201D] hover:text-[#143D2B]">{{ rec.medicine.medicine_name }}</a>
+              <p class="text-[11px] text-[#6E7872]">{{ rec.medicine_id }} · {{ rec.medicine.category }}</p>
+            </td>
+            <td class="py-3 px-3 text-right tabular-nums">{{ rec.current_usable_stock }}</td>
+            <td class="py-3 px-3 text-right tabular-nums text-[#B91C1C]">{{ rec.required_quantity }}</td>
+            <td class="py-3 px-3 text-right tabular-nums font-semibold text-[#143D2B]">{{ rec.recommended_order_quantity }}</td>
+            <td class="py-3 px-3">
+              {% if rec.selected_supplier %}
+                <span class="font-medium text-[#1A201D]">{{ rec.selected_supplier.supplier_name }}</span>
+                <span class="block text-[11px] text-[#6E7872]">{{ rec.selected_supplier_id }}</span>
+              {% else %}
+                <span class="text-[#B45309]">No eligible supplier</span>
+              {% endif %}
+            </td>
+            <td class="py-3 px-3 tabular-nums whitespace-nowrap">{{ rec.expected_delivery_date|date:"Y-m-d"|default:"—" }}</td>
+            <td class="py-3 px-3 text-right tabular-nums">
+              {% if rec.estimated_total_cost != None %}{{ rec.estimated_total_cost|floatformat:2 }}{% else %}Unavailable{% endif %}
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <span class="inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded border {% if rec.risk_level == 'Critical' %}bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]{% elif rec.risk_level == 'High' %}bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]{% elif rec.risk_level == 'Medium' %}bg-[#EEF5F4] text-[#2A6F68] border-[#CFE0DD]{% else %}bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]{% endif %}">
+                {{ rec.risk_level }}
+              </span>
+            </td>
+            <td class="py-3 px-4 whitespace-nowrap">
+              <span class="inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded border bg-[#F7F8F6] text-[#1A201D] border-[#E3E6E3]">
+                {{ rec.get_status_display }}
+              </span>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="10" class="py-8 px-4 text-center text-[#5C6660]">No procurement recommendations match the selected filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% include 'partials/pagination.html' with page_obj=page_obj query_string=query_string %}
+</section>
+{% endblock %}

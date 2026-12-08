@@ -1,0 +1,42 @@
+{% if ai_explanation %}
+<section class="mb-6 bg-white border border-[#E3E6E3] rounded p-5">
+  <div class="pb-3 border-b border-[#EEF0EE] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+    <div>
+      <h2 class="text-sm font-semibold text-[#1A201D]">Decision Intelligence Explanation</h2>
+      <p class="text-[11px] text-[#5C6660] mt-0.5 tabular-nums">
+        Source: {{ ai_explanation.provider }} ({{ ai_explanation.model_name }}) ·
+        Status: {{ ai_explanation.get_status_display }} ·
+        Ref {{ ai_explanation.reference_date|date:"Y-m-d" }} ·
+        Generated {{ ai_explanation.generated_at|date:"Y-m-d H:i" }}
+      </p>
+    </div>
+    <a href="?refresh_ai=1" class="self-start sm:self-auto px-2.5 py-1 text-[11px] font-medium rounded border border-[#E3E6E3] bg-[#F7F8F6] text-[#1A201D] hover:bg-[#EDF0ED]">
+      Refresh Analysis
+    </a>
+  </div>
+
+  <p class="mt-3 text-xs font-medium text-[#1A201D] leading-relaxed">{{ ai_explanation.summary }}</p>
+
+  {% if ai_explanation.key_evidence %}
+    <ul class="mt-3 space-y-1.5 text-xs text-[#2E3833]">
+      {% for bullet in ai_explanation.key_evidence %}
+        <li class="flex items-start gap-2">
+          <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#2A6F68] shrink-0"></span>
+          <span>{{ bullet }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <div class="mt-3 pt-3 border-t border-[#EEF0EE] grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+    <div>
+      <span class="font-semibold text-[#5C6660] uppercase text-[10px] tracking-wider">Risk &amp; Trade-Off Analysis</span>
+      <p class="mt-1 text-[#2E3833] leading-relaxed">{{ ai_explanation.risk_explanation }}</p>
+    </div>
+    <div>
+      <span class="font-semibold text-[#5C6660] uppercase text-[10px] tracking-wider">Recommended Next Step</span>
+      <p class="mt-1 font-medium text-[#143D2B] leading-relaxed">{{ ai_explanation.recommended_next_step }}</p>
+    </div>
+  </div>
+</section>
+{% endif %}

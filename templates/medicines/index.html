@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+  <div>
+    <h1 class="text-xl font-semibold tracking-tight text-[#1A201D]">{{ page_title }}</h1>
+    <p class="mt-1 text-sm text-[#5C6660]">{{ page_subtitle }}</p>
+  </div>
+  <div class="flex items-center gap-2 self-start sm:self-auto">
+    <span class="px-2.5 py-1 text-xs font-medium rounded border border-[#E3E6E3] bg-white text-[#5C6660] tabular-nums">
+      {{ total_count }} Medicines
+    </span>
+    {% if perms.medicines.add_medicine %}
+      <a href="{% url 'medicines:add' %}"
+         class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded bg-[#143D2B] text-white hover:bg-[#0F2F21] transition-colors">
+        + Add Medicine
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Search & Filters -->
+<form method="get" class="mb-4 bg-white border border-[#E3E6E3] rounded p-4">
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+    <div class="lg:col-span-2">
+      <label for="med-search" class="block text-[11px] font-medium text-[#5C6660] mb-1">Search</label>
+      <input
+        id="med-search"
+        type="search"
+        name="q"
+        value="{{ search_query }}"
+        placeholder="ID, medicine name, generic, or brand..."
+        class="w-full h-9 px-3 text-xs bg-[#F7F8F6] border border-[#E3E6E3] rounded text-[#1A201D] placeholder-[#6E7872] focus:outline-none focus:bg-white focus:border-[#2A6F68]" />
+    </div>
+
+    <div>
+      <label for="med-category" class="block text-[11px] font-medium text-[#5C6660] mb-1">Category</label>
+      <select
+        id="med-category"
+        name="category"
+        class="w-full h-9 px-2.5 text-xs bg-white border border-[#E3E6E3] rounded text-[#1A201D] focus:outline-none focus:border-[#2A6F68]">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+          <option value="{{ cat }}" {% if category_filter == cat %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <label for="med-form" class="block text-[11px] font-medium text-[#5C6660] mb-1">Dosage Form</label>
+      <select
+        id="med-form"
+        name="dosage_form"
+        class="w-full h-9 px-2.5 text-xs bg-white border border-[#E3E6E3] rounded text-[#1A201D] focus:outline-none focus:border-[#2A6F68]">
+        <option value="">All Forms</option>
+        {% for form in dosage_forms %}
+          <option value="{{ form }}" {% if dosage_filter == form %}selected{% endif %}>{{ form|title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <label for="med-essential" class="block text-[11px] font-medium text-[#5C6660] mb-1">Essential Status</label>
+      <div class="flex items-center gap-2">
+        <select
+          id="med-essential"
+          name="essential"
+          class="w-full h-9 px-2.5 text-xs bg-white border border-[#E3E6E3] rounded text-[#1A201D] focus:outline-none focus:border-[#2A6F68]">
+          <option value="">All</option>
+          <option value="Y" {% if essential_filter == 'Y' %}selected{% endif %}>Essential Only</option>
+          <option value="N" {% if essential_filter == 'N' %}selected{% endif %}>Non-Essential</option>
+        </select>
+        <button type="submit" class="h-9 px-3 text-xs font-medium rounded bg-[#143D2B] text-white hover:bg-[#0F2F21] shrink-0">
+          Apply
+        </button>
+      </div>
+    </div>
+  </div>
+  {% if search_query or category_filter or dosage_filter or essential_filter %}
+    <div class="mt-3 pt-2.5 border-t border-[#EEF0EE] flex items-center justify-between text-xs">
+      <span class="text-[#5C6660]">Showing filtered catalog results ({{ total_count }})</span>
+      <a href="{% url 'medicines:index' %}" class="font-medium text-[#143D2B] hover:text-[#2A6F68]">Reset filters</a>
+    </div>
+  {% endif %}
+</form>
+
+<!-- Medicine Master Table -->
+<section class="bg-white border border-[#E3E6E3] rounded overflow-hidden">
+  <div class="overflow-x-auto mr-scroll">
+    <table class="w-full text-left border-collapse">
+      <thead>
+        <tr class="bg-[#F7F8F6] border-b border-[#E3E6E3] text-[11px] font-semibold uppercase tracking-wider text-[#5C6660]">
+          <th scope="col" class="py-2.5 px-4">ID</th>
+          <th scope="col" class="py-2.5 px-3">Medicine Name</th>
+          <th scope="col" class="py-2.5 px-3">Generic Name</th>
+          <th scope="col" class="py-2.5 px-3">Category</th>
+          <th scope="col" class="py-2.5 px-3">Strength</th>
+          <th scope="col" class="py-2.5 px-3">Dosage Form</th>
+          <th scope="col" class="py-2.5 px-3">Unit</th>
+          <th scope="col" class="py-2.5 px-4">Essential</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-[#EEF0EE] text-xs">
+        {% for med in page_obj %}
+          <tr class="hover:bg-[#F7F8F6]/70 transition-colors">
+            <td class="py-3 px-4 font-medium text-[#143D2B] tabular-nums whitespace-nowrap">
+              <a href="{% url 'medicines:detail' med.medicine_id %}" class="hover:underline">{{ med.medicine_id }}</a>
+            </td>
+            <td class="py-3 px-3">
+              <a href="{% url 'medicines:detail' med.medicine_id %}" class="font-medium text-[#1A201D] hover:text-[#143D2B]">
+                {{ med.medicine_name }}
+              </a>
+              {% if med.brand_name %}
+                <span class="block text-[11px] text-[#6E7872]">Brand: {{ med.brand_name }}</span>
+              {% endif %}
+            </td>
+            <td class="py-3 px-3 text-[#2E3833]">{{ med.generic_name }}</td>
+            <td class="py-3 px-3 text-[#5C6660] whitespace-nowrap">{{ med.category }}</td>
+            <td class="py-3 px-3 text-[#2E3833] whitespace-nowrap">{{ med.strength }}</td>
+            <td class="py-3 px-3 text-[#5C6660] whitespace-nowrap">{{ med.dosage_form|title }}</td>
+            <td class="py-3 px-3 text-[#5C6660] whitespace-nowrap">{{ med.unit_of_measure }}</td>
+            <td class="py-3 px-4 whitespace-nowrap">
+              {% if med.essential_medicine_flag %}
+                <span class="inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded border bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]">
+                  Essential
+                </span>
+              {% else %}
+                <span class="inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded border bg-[#F7F8F6] text-[#5C6660] border-[#E3E6E3]">
+                  Standard
+                </span>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="8" class="py-8 px-4 text-center text-xs text-[#5C6660]">
+              No medicines match the selected search or filter criteria.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% include 'partials/pagination.html' with page_obj=page_obj query_string=query_string %}
+</section>
+{% endblock %}

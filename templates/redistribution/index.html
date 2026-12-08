@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+  <div>
+    <h1 class="text-xl font-semibold tracking-tight text-[#1A201D]">{{ page_title }}</h1>
+    <p class="mt-1 text-sm text-[#5C6660]">{{ page_subtitle }}</p>
+  </div>
+  <span class="px-2.5 py-1 text-xs font-medium rounded border border-[#CFE0DD] bg-[#EEF5F4] text-[#143D2B] self-start sm:self-auto">
+    Decision Support · Human Approval Required
+  </span>
+</div>
+
+<!-- Overview Metrics -->
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+  <div class="bg-white border border-[#E3E6E3] rounded p-4">
+    <p class="text-xs font-medium text-[#5C6660]">Donor Facilities</p>
+    <p class="mt-2 text-2xl font-semibold text-[#143D2B] tabular-nums">{{ donor_facility_count }}</p>
+    <p class="mt-1 text-[11px] text-[#5C6660]">With transferable surplus</p>
+  </div>
+  <div class="bg-white border border-[#E3E6E3] rounded p-4">
+    <p class="text-xs font-medium text-[#5C6660]">Shortage Facilities</p>
+    <p class="mt-2 text-2xl font-semibold text-[#B45309] tabular-nums">{{ recipient_facility_count }}</p>
+    <p class="mt-1 text-[11px] text-[#5C6660]">Receiving proposals</p>
+  </div>
+  <div class="bg-white border border-[#E3E6E3] rounded p-4">
+    <p class="text-xs font-medium text-[#5C6660]">Feasible Opportunities</p>
+    <p class="mt-2 text-2xl font-semibold text-[#1A201D] tabular-nums">{{ feasible_count }}</p>
+    <p class="mt-1 text-[11px] text-[#5C6660]">Proposed &amp; approved</p>
+  </div>
+  <div class="bg-white border border-[#E3E6E3] rounded p-4">
+    <p class="text-xs font-medium text-[#5C6660]">Proposed Transfer Qty</p>
+    <p class="mt-2 text-2xl font-semibold text-[#2A6F68] tabular-nums">{{ total_proposed_qty }}</p>
+    <p class="mt-1 text-[11px] text-[#5C6660]">Total units allocated</p>
+  </div>
+  <div class="bg-white border border-[#E3E6E3] rounded p-4">
+    <p class="text-xs font-medium text-[#5C6660]">Unresolved Critical</p>
+    <p class="mt-2 text-2xl font-semibold text-[#B91C1C] tabular-nums">{{ unresolved_critical_count }}</p>
+    <p class="mt-1 text-[11px] text-[#5C6660]">Require procurement</p>
+  </div>
+</section>
+
+<!-- Filters -->
+<form method="get" class="mb-4 bg-white border border-[#E3E6E3] rounded p-4">
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+    <div>
+      <label for="red-med" class="block text-[11px] font-medium text-[#5C6660] mb-1">Medicine</label>
+      <select id="red-med" name="medicine" class="w-full h-9 px-2.5 text-xs bg-white border border-[#E3E6E3] rounded text-[#1A201D]">
+        <option value="">All Medicines</option>
+        {% for med in medicines %}
+          <option value="{{ med.medicine_id }}" {% if medicine_filter == med.medicine_id %}selected{% endif %}>
+            {{ med.medicine_id }} · {{ med.medicine_name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <label for="red-src" class="block text-[11px] font-medium text-[#5C6660] mb-1">Source Facility</label>
+      <select id="red-src" name="source" class="w-full h-9 px-2.5 text-xs bg-white border border-[#E3E6E3] rounded text-[#1A201D]">
+        <option value="">All Sources</option>
+        {% for fac in facilities %}
+          <option value="{{ fac.facility_id }}" {% if source_filter == fac.facility_id %}selected{% endif %}>
+            {{ fac.facility_id }} · {{ fac.facility_name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <label for="red-dst" class="block text-[11px] font-medium text-[#5C6660] mb-1">Destination Facility</label>
+      <select id="red-dst" name="destination" class="w-full h-9 px-2.5 text-xs bg-white border border-[#E3E6E3] rounded text-[#1A201D]">
+        <option value="">All Destinations</option>
+        {% for fac in facilities %}
+          <option value="{{ fac.facility_id }}" {% if dest_filter == fac.facility_id %}selected{% endif %}>
+            {{ fac.facility_id }} · {{ fac.facility_name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <label for="red-prio" class="block text-[11px] font-medium text-[#5C6660] mb-1">Priority</label>
+      <select id="red-prio" name="priority" class="w-full h-9 px-2.5 text-xs bg-white border border-[#E3E6E3] rounded text-[#1A201D]">
+        <option value="">All Priorities</option>
+        {% for val, label in priority_choices %}
+          <option value="{{ val }}" {% if priority_filter == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <label for="red-status" class="block text-[11px] font-medium text-[#5C6660] mb-1">Status</label>
+      <select id="red-status" name="status" class="w-full h-9 px-2.5 text-xs bg-white border border-[#E3E6E3] rounded text-[#1A201D]">
+        <option value="">All Statuses</option>
+        {% for val, label in status_choices %}
+          <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="flex items-end gap-2">
+      <button type="submit" class="h-9 px-4 text-xs font-medium rounded bg-[#143D2B] text-white hover:bg-[#0F2F21]">
+        Apply
+      </button>
+      {% if medicine_filter or source_filter or dest_filter or priority_filter or status_filter %}
+        <a href="{% url 'redistribution:index' %}" class="h-9 px-3 inline-flex items-center text-xs font-medium rounded border border-[#E3E6E3] bg-white text-[#2E3833] hover:bg-[#F7F8F6]">
+          Reset
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</form>
+
+<!-- Opportunity Table -->
+<section class="bg-white border border-[#E3E6E3] rounded overflow-hidden">
+  <div class="overflow-x-auto mr-scroll">
+    <table class="w-full text-left border-collapse">
+      <thead>
+        <tr class="bg-[#F7F8F6] border-b border-[#E3E6E3] text-[11px] font-semibold uppercase tracking-wider text-[#5C6660]">
+          <th scope="col" class="py-2.5 px-4">Proposal</th>
+          <th scope="col" class="py-2.5 px-3">Source &rarr; Destination</th>
+          <th scope="col" class="py-2.5 px-3">Medicine</th>
+          <th scope="col" class="py-2.5 px-3 text-right">Donor Surplus</th>
+          <th scope="col" class="py-2.5 px-3 text-right">Shortage</th>
+          <th scope="col" class="py-2.5 px-3 text-right">Proposed</th>
+          <th scope="col" class="py-2.5 px-3">Est. Arrival</th>
+          <th scope="col" class="py-2.5 px-3">Stockout Date</th>
+          <th scope="col" class="py-2.5 px-3 text-right">Lead Time</th>
+          <th scope="col" class="py-2.5 px-3">Priority</th>
+          <th scope="col" class="py-2.5 px-4">Status</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-[#EEF0EE] text-xs">
+        {% for p in page_obj %}
+          <tr class="hover:bg-[#F7F8F6]/70 transition-colors">
+            <td class="py-3 px-4 font-medium text-[#143D2B] whitespace-nowrap">
+              <a href="{% url 'redistribution:detail' p.proposal_id %}" class="hover:underline">{{ p.proposal_id }}</a>
+            </td>
+            <td class="py-3 px-3">
+              <p class="font-medium text-[#1A201D]">{{ p.source_facility_id }} &rarr; {{ p.destination_facility_id }}</p>
+              <p class="text-[11px] text-[#6E7872] truncate max-w-[200px]">{{ p.source_facility.facility_name }} &rarr; {{ p.destination_facility.facility_name }}</p>
+            </td>
+            <td class="py-3 px-3">
+              <a href="{% url 'redistribution:detail' p.proposal_id %}" class="font-medium text-[#1A201D] hover:text-[#143D2B]">
+                {{ p.medicine.medicine_name }}
+              </a>
+              <p class="text-[11px] text-[#6E7872]">{{ p.medicine_id }}</p>
+            </td>
+            <td class="py-3 px-3 text-right tabular-nums text-[#5C6660]">{{ p.donor_transferable_surplus }}</td>
+            <td class="py-3 px-3 text-right tabular-nums text-[#5C6660]">{{ p.recipient_shortage_quantity }}</td>
+            <td class="py-3 px-3 text-right tabular-nums font-semibold text-[#143D2B]">{{ p.proposed_quantity }}</td>
+            <td class="py-3 px-3 tabular-nums whitespace-nowrap">{{ p.estimated_arrival_date|date:"Y-m-d" }}</td>
+            <td class="py-3 px-3 tabular-nums whitespace-nowrap text-[#5C6660]">
+              {{ p.recipient_stockout_date|date:"Y-m-d"|default:"—" }}
+            </td>
+            <td class="py-3 px-3 text-right tabular-nums whitespace-nowrap">{{ p.estimated_lead_time_days }}d</td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <span class="inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded border {% if p.recommendation_priority == 'Critical' %}bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]{% elif p.recommendation_priority == 'High' %}bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]{% elif p.recommendation_priority == 'Medium' %}bg-[#EEF5F4] text-[#2A6F68] border-[#CFE0DD]{% else %}bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]{% endif %}">
+                {{ p.recommendation_priority }}
+              </span>
+            </td>
+            <td class="py-3 px-4 whitespace-nowrap">
+              <span class="inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded border bg-[#F7F8F6] text-[#1A201D] border-[#E3E6E3]">
+                {{ p.get_status_display }}
+              </span>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="11" class="py-8 px-4 text-center text-xs text-[#5C6660]">
+              No redistribution proposals match the selected filters.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% include 'partials/pagination.html' with page_obj=page_obj query_string=query_string %}
+</section>
+{% endblock %}

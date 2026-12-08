@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="mb-4">
+  <a href="{% url 'medicines:index' %}" class="text-xs font-medium text-[#143D2B] hover:text-[#2A6F68]">
+    &larr; Back to Medicine Master
+  </a>
+</div>
+
+<div class="mb-6">
+  <h1 class="text-xl font-semibold tracking-tight text-[#1A201D]">{{ page_title }}</h1>
+  <p class="mt-1 text-sm text-[#5C6660]">{{ page_subtitle }}</p>
+</div>
+
+<section class="bg-white border border-[#E3E6E3] rounded p-6 max-w-3xl">
+  <form method="post" class="space-y-4">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="p-3 rounded border border-[#FECACA] bg-[#FEF2F2] text-xs text-[#B91C1C]">
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {% for field in form %}
+        <div class="{% if field.name == 'storage_requirement' or field.name == 'medicine_name' %}sm:col-span-2{% endif %}">
+          {% if field.name == 'essential_medicine_flag' %}
+            <label class="inline-flex items-center gap-2 text-xs font-medium text-[#1A201D] pt-2">
+              {{ field }}
+              <span>Essential Medicine</span>
+            </label>
+          {% else %}
+            <label for="{{ field.id_for_label }}" class="block text-xs font-medium text-[#1A201D] mb-1">
+              {{ field.label }}
+              {% if field.field.required %}<span class="text-[#B91C1C]">*</span>{% endif %}
+            </label>
+            {{ field }}
+          {% endif %}
+          {% if field.errors %}
+            <p class="mt-1 text-[11px] text-[#B91C1C]">{{ field.errors|join:", " }}</p>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="pt-4 border-t border-[#EEF0EE] flex items-center justify-end gap-3">
+      <a href="{% url 'medicines:index' %}" class="px-3.5 py-2 text-xs font-medium rounded border border-[#E3E6E3] bg-white text-[#2E3833] hover:bg-[#F7F8F6]">
+        Cancel
+      </a>
+      <button type="submit" class="px-4 py-2 text-xs font-medium rounded bg-[#143D2B] text-white hover:bg-[#0F2F21]">
+        Save Medicine
+      </button>
+    </div>
+  </form>
+</section>
+{% endblock %}

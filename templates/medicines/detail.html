@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="mb-4">
+  <a href="{% url 'medicines:index' %}" class="text-xs font-medium text-[#143D2B] hover:text-[#2A6F68]">
+    &larr; Back to Medicine Master
+  </a>
+</div>
+
+<div class="mb-6 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+  <div>
+    <h1 class="text-xl font-semibold tracking-tight text-[#1A201D]">{{ medicine.medicine_name }}</h1>
+    <p class="mt-1 text-sm text-[#5C6660]">{{ medicine.medicine_id }} · {{ medicine.generic_name }} · {{ medicine.category }}</p>
+  </div>
+  {% if medicine.essential_medicine_flag %}
+    <span class="inline-flex items-center self-start px-2.5 py-1 text-xs font-medium rounded border bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]">
+      Essential Formulary Medicine
+    </span>
+  {% endif %}
+</div>
+
+<!-- Specification & Network Totals -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+  <section class="lg:col-span-2 bg-white border border-[#E3E6E3] rounded p-5">
+    <h2 class="text-sm font-semibold text-[#1A201D] pb-3 border-b border-[#EEF0EE]">Formulary Specification</h2>
+    <dl class="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
+      <div>
+        <dt class="text-[#5C6660]">Medicine ID</dt>
+        <dd class="mt-0.5 font-medium text-[#1A201D]">{{ medicine.medicine_id }}</dd>
+      </div>
+      <div>
+        <dt class="text-[#5C6660]">Generic Name</dt>
+        <dd class="mt-0.5 font-medium text-[#1A201D]">{{ medicine.generic_name }}</dd>
+      </div>
+      <div>
+        <dt class="text-[#5C6660]">Brand Name</dt>
+        <dd class="mt-0.5 font-medium text-[#1A201D]">{{ medicine.brand_name|default:"Generic / Unbranded" }}</dd>
+      </div>
+      <div>
+        <dt class="text-[#5C6660]">Dosage Form</dt>
+        <dd class="mt-0.5 font-medium text-[#1A201D]">{{ medicine.dosage_form|title }}</dd>
+      </div>
+      <div>
+        <dt class="text-[#5C6660]">Strength</dt>
+        <dd class="mt-0.5 font-medium text-[#1A201D]">{{ medicine.strength }}</dd>
+      </div>
+      <div>
+        <dt class="text-[#5C6660]">Unit of Measure</dt>
+        <dd class="mt-0.5 font-medium text-[#1A201D]">{{ medicine.unit_of_measure }}</dd>
+      </div>
+      <div class="col-span-2 sm:col-span-3">
+        <dt class="text-[#5C6660]">Storage Requirement</dt>
+        <dd class="mt-0.5 font-medium text-[#1A201D]">{{ medicine.storage_requirement }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="bg-white border border-[#E3E6E3] rounded p-5">
+    <h2 class="text-sm font-semibold text-[#1A201D] pb-3 border-b border-[#EEF0EE]">Network Stock Summary</h2>
+    <dl class="mt-4 space-y-2.5 text-xs tabular-nums">
+      <div class="flex justify-between">
+        <dt class="text-[#5C6660]">Usable Current Stock</dt>
+        <dd class="font-semibold text-[#1A201D]">{{ total_current }}</dd>
+      </div>
+      <div class="flex justify-between">
+        <dt class="text-[#5C6660]">Reserved Stock</dt>
+        <dd class="font-medium text-[#5C6660]">{{ total_reserved }}</dd>
+      </div>
+      <div class="flex justify-between pt-2 border-t border-[#EEF0EE]">
+        <dt class="font-medium text-[#143D2B]">Available Stock</dt>
+        <dd class="font-semibold text-[#143D2B]">{{ total_available }}</dd>
+      </div>
+      <div class="flex justify-between">
+        <dt class="text-[#5C6660]">Quarantined (Excluded)</dt>
+        <dd class="font-medium text-[#B45309]">{{ total_quarantined }}</dd>
+      </div>
+      <div class="flex justify-between">
+        <dt class="text-[#5C6660]">Expired Pending Disposal</dt>
+        <dd class="font-medium text-[#B91C1C]">{{ total_expired }}</dd>
+      </div>
+    </dl>
+  </section>
+</div>
+
+<!-- Historical vs Predicted Demand Forecast Visualization -->
+<section class="bg-white border border-[#E3E6E3] rounded p-5 mb-6">
+  <div class="pb-4 border-b border-[#EEF0EE] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div>
+      <h2 class="text-sm font-semibold text-[#1A201D]">Demand Forecast Visualization</h2>
+      <p class="text-xs text-[#5C6660] mt-0.5">Historical daily consumption vs. predicted daily consumption (Ref {{ reference_date|date:"Y-m-d" }})</p>
+    </div>
+    <form method="get" class="flex flex-wrap items-center gap-2">
+      <select name="facility" aria-label="Filter forecast by facility" class="h-8 px-2 text-xs bg-white border border-[#E3E6E3] rounded text-[#1A201D]">
+        <option value="">All Facilities (Network)</option>
+        {% for fac in facilities %}
+          <option value="{{ fac.facility_id }}" {% if facility_filter == fac.facility_id %}selected{% endif %}>
+            {{ fac.facility_id }} · {{ fac.facility_name }}
+          </option>
+        {% endfor %}
+      </select>
+      <select name="horizon" aria-label="Select forecast horizon" class="h-8 px-2 text-xs bg-white border border-[#E3E6E3] rounded text-[#1A201D]">
+        <option value="7" {% if horizon == 7 %}selected{% endif %}>Next 7 Days</option>
+        <option value="14" {% if horizon == 14 %}selected{% endif %}>Next 14 Days</option>
+        <option value="30" {% if horizon == 30 %}selected{% endif %}>Next 30 Days</option>
+      </select>
+      <button type="submit" class="h-8 px-3 text-xs font-medium rounded bg-[#143D2B] text-white hover:bg-[#0F2F21]">
+        Update
+      </button>
+    </form>
+  </div>
+  <div class="mt-4 relative h-64 w-full">
+    <canvas id="medicine-forecast-chart" aria-label="Historical vs predicted demand chart" role="img"></canvas>
+  </div>
+  {{ forecast_chart_data|json_script:"medicine-forecast-data" }}
+</section>
+
+<!-- Facility Inventory Breakdown -->
+<section class="bg-white border border-[#E3E6E3] rounded overflow-hidden mb-6">
+  <div class="px-5 py-4 border-b border-[#EEF0EE]">
+    <h2 class="text-sm font-semibold text-[#1A201D]">Stock by Facility</h2>
+  </div>
+  <div class="overflow-x-auto mr-scroll">
+    <table class="w-full text-left border-collapse">
+      <thead>
+        <tr class="bg-[#F7F8F6] border-b border-[#E3E6E3] text-[11px] font-semibold uppercase tracking-wider text-[#5C6660]">
+          <th scope="col" class="py-2.5 px-4">Facility</th>
+          <th scope="col" class="py-2.5 px-3 text-right">Current</th>
+          <th scope="col" class="py-2.5 px-3 text-right">Reserved</th>
+          <th scope="col" class="py-2.5 px-3 text-right">Available</th>
+          <th scope="col" class="py-2.5 px-3 text-right">Safety</th>
+          <th scope="col" class="py-2.5 px-3 text-right">Reorder</th>
+          <th scope="col" class="py-2.5 px-4">Status</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-[#EEF0EE] text-xs tabular-nums">
+        {% for row in inventory_rows %}
+          <tr class="hover:bg-[#F7F8F6]/70">
+            <td class="py-2.5 px-4 font-medium text-[#1A201D]">
+              {{ row.facility.facility_name }}
+              <span class="text-[11px] text-[#6E7872] ml-1">({{ row.facility.facility_id }})</span>
+            </td>
+            <td class="py-2.5 px-3 text-right">{{ row.current_stock }}</td>
+            <td class="py-2.5 px-3 text-right text-[#5C6660]">{{ row.reserved_stock }}</td>
+            <td class="py-2.5 px-3 text-right font-semibold">{{ row.available_stock }}</td>
+            <td class="py-2.5 px-3 text-right text-[#5C6660]">{{ row.safety_stock }}</td>
+            <td class="py-2.5 px-3 text-right text-[#5C6660]">{{ row.reorder_level }}</td>
+            <td class="py-2.5 px-4">
+              <span class="inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded border {% if row.stock_status == 'Critical' %}bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]{% elif row.stock_status == 'Low' %}bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]{% elif row.stock_status == 'Surplus' %}bg-[#EEF5F4] text-[#2A6F68] border-[#CFE0DD]{% else %}bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]{% endif %}">
+                {{ row.stock_status }}
+              </span>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="py-6 px-4 text-center text-[#5C6660]">No facility inventory records found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Batch Breakdown (FEFO) -->
+<section class="bg-white border border-[#E3E6E3] rounded overflow-hidden">
+  <div class="px-5 py-4 border-b border-[#EEF0EE] flex items-center justify-between">
+    <h2 class="text-sm font-semibold text-[#1A201D]">Batches (FEFO Order · Ref {{ reference_date|date:"Y-m-d" }})</h2>
+  </div>
+  <div class="overflow-x-auto mr-scroll">
+    <table class="w-full text-left border-collapse">
+      <thead>
+        <tr class="bg-[#F7F8F6] border-b border-[#E3E6E3] text-[11px] font-semibold uppercase tracking-wider text-[#5C6660]">
+          <th scope="col" class="py-2.5 px-4">Batch Number</th>
+          <th scope="col" class="py-2.5 px-3">Facility</th>
+          <th scope="col" class="py-2.5 px-3 text-right">Remaining</th>
+          <th scope="col" class="py-2.5 px-3">Expiry Date</th>
+          <th scope="col" class="py-2.5 px-3">Status</th>
+          <th scope="col" class="py-2.5 px-4">Expiry Window</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-[#EEF0EE] text-xs tabular-nums">
+        {% for item in annotated_batches %}
+          <tr class="hover:bg-[#F7F8F6]/70">
+            <td class="py-2.5 px-4 font-medium text-[#1A201D]">{{ item.batch.batch_number }}</td>
+            <td class="py-2.5 px-3 text-[#2E3833]">{{ item.batch.facility.facility_name }}</td>
+            <td class="py-2.5 px-3 text-right font-medium">{{ item.batch.quantity_remaining }}</td>
+            <td class="py-2.5 px-3 text-[#5C6660]">{{ item.batch.expiry_date|date:"Y-m-d" }}</td>
+            <td class="py-2.5 px-3 text-[#5C6660]">{{ item.batch.get_batch_status_display }}</td>
+            <td class="py-2.5 px-4">{{ item.expiry_class }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="py-6 px-4 text-center text-[#5C6660]">No batches recorded for this medicine.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

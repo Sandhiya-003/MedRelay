@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="mb-4">
+  <a href="{% url 'procurement:index' %}" class="text-xs font-medium text-[#143D2B] hover:text-[#2A6F68]">
+    &larr; Back to Procurement
+  </a>
+</div>
+
+{% if messages %}
+  <div class="mb-4 space-y-2">
+    {% for message in messages %}
+      <div class="px-4 py-2.5 rounded border text-xs {% if message.tags == 'error' %}bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]{% else %}bg-[#F0FDF4] border-[#BBF7D0] text-[#15803D]{% endif %}">
+        {{ message }}
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<div class="mb-6 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+  <div>
+    <h1 class="text-xl font-semibold tracking-tight text-[#1A201D]">{{ page_title }}</h1>
+    <p class="mt-1 text-sm text-[#5C6660]">{{ page_subtitle }}</p>
+  </div>
+  <div class="flex items-center gap-2 self-start">
+    <span class="px-2.5 py-1 text-xs font-medium rounded border bg-white text-[#1A201D] border-[#E3E6E3]">
+      {{ rec.get_resolution_classification_display }}
+    </span>
+    <span class="px-2.5 py-1 text-xs font-medium rounded border bg-[#EEF5F4] text-[#143D2B] border-[#CFE0DD]">
+      Status: {{ rec.get_status_display }}
+    </span>
+  </div>
+</div>
+
+<!-- AI Decision Intelligence Explanation -->
+{% include 'partials/ai_explanation_card.html' %}
+
+<!-- Explanation -->
+<section class="mb-6 bg-white border border-[#E3E6E3] rounded p-5">
+  <h2 class="text-sm font-semibold text-[#1A201D]">Procurement Rationale</h2>
+  <p class="mt-2 text-xs text-[#2E3833] leading-relaxed">{{ rec.explanation }}</p>
+</section>
+
+<!-- Calculation Breakdown -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+  <section class="bg-white border border-[#E3E6E3] rounded p-5">
+    <h2 class="text-sm font-semibold text-[#1A201D] pb-3 border-b border-[#EEF0EE]">Inventory &amp; Demand</h2>
+    <dl class="mt-3 space-y-2 text-xs tabular-nums">
+      <div class="flex justify-between"><dt class="text-[#5C6660]">Current Usable Stock</dt><dd class="font-medium">{{ rec.current_usable_stock }}</dd></div>
+      <div class="flex justify-between"><dt class="text-[#5C6660]">Reserved Stock</dt><dd>{{ rec.reserved_stock }}</dd></div>
+      <div class="flex justify-between"><dt class="text-[#5C6660]">Safety Stock</dt><dd>{{ rec.safety_stock }}</dd></div>
+      <div class="flex justify-between"><dt class="text-[#5C6660]">30d Historical Consumption</dt><dd>{{ hist_30d_total }}</dd></div>
+      <div class="flex justify-between"><dt class="text-[#5C6660]">Forecasted Demand ({{ rec.target_coverage_days }}d)</dt><dd class="font-medium">{{ rec.forecasted_demand_coverage }}</dd></div>
+      <div class="flex justify-between pt-2 border-t border-[#EEF0EE]"><dt class="font-medium text-[#1A201D]">Target Stock</dt><dd class="font-semibold">{{ rec.target_stock }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="bg-white border border-[#E3E6E3] rounded p-5">
+    <h2 class="text-sm font-semibold text-[#1A201D] pb-3 border-b border-[#EEF0EE]">Supply &amp; Net Requirement</h2>
+    <dl class="mt-3 space-y-2 text-xs tabular-nums">
+      <div class="flex justify-between"><dt class="text-[#5C6660]">Confirmed Incoming POs</dt><dd class="font-medium text-[#15803D]">+{{ rec.confirmed_incoming_po_qty }}</dd></div>
+      <div class="flex justify-between"><dt class="text-[#5C6660]">Approved/In-Transit Redistribution</dt><dd class="font-medium text-[#2A6F68]">+{{ rec.redistribution_incoming_qty }}</dd></div>
+      <div class="flex justify-between"><dt class="text-[#5C6660]">Approved Outgoing Commitments</dt><dd class="text-[#B45309]">&minus;{{ rec.redistribution_outgoing_qty }}</dd></div>
+      <div class="flex justify-between"><dt class="text-[#5C6660]">Projected Stock Position</dt><dd class="font-medium">{{ rec.projected_stock_position }}</dd></div>
+      <div class="flex justify-between"><dt class="text-[#5C6660]">Remaining Shortage</dt><dd class="font-semibold text-[#B91C1C]">{{ rec.required_quantity }}</dd></div>
+      <div class="flex justify-between pt-2 border-t border-[#EEF0EE]"><dt class="font-medium text-[#143D2B]">Recommended Order Qty (MOQ {{ rec.supplier_moq }})</dt><dd class="font-semibold text-[#143D2B]">{{ rec.recommended_order_quantity }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="bg-white border border-[#E3E6E3] rounded p-5">
+    <h2 class="text-sm font-semibold text-[#1A201D] pb-3 border-b border-[#EEF0EE]">Selected Supplier &amp; Cost</h2>
+    <dl class="mt-3 space-y-2 text-xs tabular-nums">
+      <div class="flex justify-between"><dt class="text-[#5C6660]">Supplier</dt><dd class="font-medium text-right">{% if rec.selected_supplier %}{{ rec.selected_supplier.supplier_name }} ({{ rec.selected_supplier_id }}){% else %}None eligible{% endif %}</dd></div>
+      <div class="flex justify-between"><dt class="text-[#5C6660]">Expected Delivery</dt><dd>{{ rec.expected_delivery_date|date:"Y-m-d"|default:"—" }}</dd></div>
+      <div class="flex justify-between"><dt class="text-[#5C6660]">Estimated Unit Price</dt><dd>{% if rec.estimated_unit_price != None %}INR {{ rec.estimated_unit_price }}{% else %}Unavailable{% endif %}</dd></div>
+      <div class="flex justify-between pt-2 border-t border-[#EEF0EE]"><dt class="font-medium text-[#1A201D]">Estimated Total Cost</dt><dd class="font-semibold text-[#143D2B]">{% if rec.estimated_total_cost != None %}INR {{ rec.estimated_total_cost }}{% else %}Unavailable{% endif %}</dd></div>
+      {% if stockout_pred %}
+        <div class="flex justify-between pt-2 border-t border-[#EEF0EE]"><dt class="text-[#5C6660]">Stockout Prediction</dt><dd>{{ stockout_pred.risk_level }} ({{ stockout_pred.estimated_stockout_date|date:"Y-m-d"|default:"—" }})</dd></div>
+      {% endif %}
+      {% if generated_po %}
+        <div class="flex justify-between pt-2 border-t border-[#EEF0EE]"><dt class="text-[#5C6660]">Generated PO</dt><dd class="font-semibold text-[#143D2B]">{{ generated_po.purchase_order_id }}</dd></div>
+      {% endif %}
+    </dl>
+  </section>
+</div>
+
+<!-- Permission-Protected Approval & PO Creation -->
+{% if perms.procurement.change_procurementrecommendation %}
+  <section class="mb-6 bg-white border border-[#E3E6E3] rounded p-5">
+    <h2 class="text-sm font-semibold text-[#1A201D] mb-3">Procurement Workflow Actions</h2>
+    <div class="flex flex-wrap items-center gap-3">
+      {% if rec.status == 'proposed' %}
+        <form method="post" action="{% url 'procurement:action' rec.recommendation_id 'approve' %}" onsubmit="return confirm('Approve procurement recommendation {{ rec.recommendation_id }}?');">
+          {% csrf_token %}
+          <button type="submit" class="px-4 py-2 text-xs font-medium rounded bg-[#143D2B] text-white hover:bg-[#0F2F21]">Approve Recommendation</button>
+        </form>
+        <form method="post" action="{% url 'procurement:action' rec.recommendation_id 'reject' %}" onsubmit="return confirm('Reject procurement recommendation {{ rec.recommendation_id }}?');">
+          {% csrf_token %}
+          <button type="submit" class="px-4 py-2 text-xs font-medium rounded border border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]">Reject</button>
+        </form>
+      {% elif rec.status == 'approved' %}
+        <form method="post" action="{% url 'procurement:action' rec.recommendation_id 'create_po' %}" onsubmit="return confirm('Revalidate stock and create Purchase Order for {{ rec.recommended_order_quantity }} units?');">
+          {% csrf_token %}
+          <button type="submit" class="px-4 py-2 text-xs font-medium rounded bg-[#143D2B] text-white hover:bg-[#0F2F21]">Create Purchase Order</button>
+        </form>
+        <form method="post" action="{% url 'procurement:action' rec.recommendation_id 'cancel' %}" onsubmit="return confirm('Cancel approved recommendation {{ rec.recommendation_id }}?');">
+          {% csrf_token %}
+          <button type="submit" class="px-4 py-2 text-xs font-medium rounded border border-[#E3E6E3] bg-white text-[#2E3833]">Cancel</button>
+        </form>
+      {% else %}
+        <p class="text-xs text-[#5C6660]">No further workflow actions available in status <strong>{{ rec.get_status_display }}</strong>.</p>
+      {% endif %}
+    </div>
+  </section>
+{% endif %}
+
+<!-- Supplier Comparison & Audit History -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+  <section class="bg-white border border-[#E3E6E3] rounded overflow-hidden">
+    <div class="px-5 py-3.5 border-b border-[#EEF0EE]">
+      <h2 class="text-sm font-semibold text-[#1A201D]">Supplier Comparison</h2>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-[#F7F8F6] border-b border-[#E3E6E3] text-[11px] font-semibold uppercase tracking-wider text-[#5C6660]">
+            <th class="py-2 px-4">Supplier</th>
+            <th class="py-2 px-3 text-right">Lead</th>
+            <th class="py-2 px-3 text-right">MOQ</th>
+            <th class="py-2 px-3 text-right">Price</th>
+            <th class="py-2 px-4 text-right">Score</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#EEF0EE] text-xs tabular-nums">
+          {% for sup in rec.supplier_ranking_json %}
+            <tr>
+              <td class="py-2.5 px-4">
+                <p class="font-medium text-[#1A201D]">{{ sup.supplier_name }} ({{ sup.supplier_id }})</p>
+                <p class="text-[11px] text-[#6E7872]">{{ sup.reason }}</p>
+              </td>
+              <td class="py-2.5 px-3 text-right">{{ sup.lead_time_days }}d</td>
+              <td class="py-2.5 px-3 text-right">{{ sup.minimum_order_quantity }}</td>
+              <td class="py-2.5 px-3 text-right">{% if sup.unit_price != None %}{{ sup.unit_price|floatformat:2 }}{% else %}—{% endif %}</td>
+              <td class="py-2.5 px-4 text-right font-semibold text-[#143D2B]">{{ sup.score }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="py-6 px-4 text-center text-[#5C6660]">No eligible suppliers with historical supply evidence.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="bg-white border border-[#E3E6E3] rounded overflow-hidden">
+    <div class="px-5 py-3.5 border-b border-[#EEF0EE]">
+      <h2 class="text-sm font-semibold text-[#1A201D]">Audit Trail</h2>
+    </div>
+    <ul class="divide-y divide-[#EEF0EE] text-xs">
+      {% for log in audit_logs %}
+        <li class="px-5 py-3">
+          <div class="flex items-center justify-between">
+            <span class="font-medium text-[#1A201D]">{{ log.get_event_type_display }}</span>
+            <span class="text-[11px] text-[#6E7872] tabular-nums">{{ log.created_at|date:"Y-m-d H:i" }}</span>
+          </div>
+          <p class="mt-0.5 text-[#5C6660]">{{ log.notes }}</p>
+        </li>
+      {% empty %}
+        <li class="px-5 py-6 text-center text-[#5C6660]">No audit logs recorded.</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

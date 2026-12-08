@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+  <div>
+    <h1 class="text-xl font-semibold tracking-tight text-[#1A201D]">{{ page_title }}</h1>
+    <p class="mt-1 text-sm text-[#5C6660]">{{ page_subtitle }}</p>
+  </div>
+  <span class="px-2.5 py-1 text-xs font-medium rounded border border-[#CFE0DD] bg-[#EEF5F4] text-[#143D2B] tabular-nums self-start sm:self-auto">
+    Reference Date: {{ reference_date|date:"Y-m-d" }} · FEFO Ordered
+  </span>
+</div>
+
+<!-- Usable vs Excluded Batch Summary -->
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+  <div class="bg-white border border-[#E3E6E3] rounded p-4">
+    <p class="text-xs font-medium text-[#5C6660]">Usable Active Stock</p>
+    <p class="mt-1.5 text-xl font-semibold text-[#143D2B] tabular-nums">{{ usable_units }}</p>
+    <p class="mt-1 text-[11px] text-[#5C6660]">Excludes expired &amp; quarantined</p>
+  </div>
+  <div class="bg-white border border-[#E3E6E3] rounded p-4">
+    <p class="text-xs font-medium text-[#5C6660]">Expiring &le; 30 Days</p>
+    <p class="mt-1.5 text-xl font-semibold text-[#B45309] tabular-nums">{{ expiring_30d_units }}</p>
+    <p class="mt-1 text-[11px] text-[#5C6660]">Priority FEFO consumption</p>
+  </div>
+  <div class="bg-white border border-[#E3E6E3] rounded p-4">
+    <p class="text-xs font-medium text-[#5C6660]">Quarantined Units</p>
+    <p class="mt-1.5 text-xl font-semibold text-[#B45309] tabular-nums">{{ quarantined_units }}</p>
+    <p class="mt-1 text-[11px] text-[#5C6660]">On hold, excluded from usable</p>
+  </div>
+  <div class="bg-white border border-[#E3E6E3] rounded p-4">
+    <p class="text-xs font-medium text-[#5C6660]">Expired Pending Disposal</p>
+    <p class="mt-1.5 text-xl font-semibold text-[#B91C1C] tabular-nums">{{ expired_units }}</p>
+    <p class="mt-1 text-[11px] text-[#5C6660]">Excluded from usable stock</p>
+  </div>
+</section>
+
+<!-- Filters -->
+<form method="get" class="mb-4 bg-white border border-[#E3E6E3] rounded p-4">
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+    <div>
+      <label for="batch-search" class="block text-[11px] font-medium text-[#5C6660] mb-1">Search Batch or Medicine</label>
+      <input
+        id="batch-search"
+        type="search"
+        name="q"
+        value="{{ search_query }}"
+        placeholder="Batch number or medicine..."
+        class="w-full h-9 px-3 text-xs bg-[#F7F8F6] border border-[#E3E6E3] rounded text-[#1A201D] placeholder-[#6E7872] focus:outline-none focus:bg-white focus:border-[#2A6F68]" />
+    </div>
+
+    <div>
+      <label for="batch-facility" class="block text-[11px] font-medium text-[#5C6660] mb-1">Facility</label>
+      <select id="batch-facility" name="facility" class="w-full h-9 px-2.5 text-xs bg-white border border-[#E3E6E3] rounded text-[#1A201D]">
+        <option value="">All Facilities</option>
+        {% for fac in facilities %}
+          <option value="{{ fac.facility_id }}" {% if facility_filter == fac.facility_id %}selected{% endif %}>
+            {{ fac.facility_id }} · {{ fac.facility_name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <label for="batch-status" class="block text-[11px] font-medium text-[#5C6660] mb-1">Batch Status</label>
+      <select id="batch-status" name="batch_status" class="w-full h-9 px-2.5 text-xs bg-white border border-[#E3E6E3] rounded text-[#1A201D]">
+        <option value="">All Statuses</option>
+        <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+        <option value="expired" {% if status_filter == 'expired' %}selected{% endif %}>Expired</option>
+        <option value="quarantined" {% if status_filter == 'quarantined' %}selected{% endif %}>Quarantined</option>
+        <option value="depleted" {% if status_filter == 'depleted' %}selected{% endif %}>Depleted</option>
+      </select>
+    </div>
+
+    <div>
+      <label for="expiry-window" class="block text-[11px] font-medium text-[#5C6660] mb-1">Expiry Window</label>
+      <select id="expiry-window" name="expiry_window" class="w-full h-9 px-2.5 text-xs bg-white border border-[#E3E6E3] rounded text-[#1A201D]">
+        <option value="">All Windows</option>
+        <option value="expired" {% if expiry_filter == 'expired' %}selected{% endif %}>Expired</option>
+        <option value="30d" {% if expiry_filter == '30d' %}selected{% endif %}>Expiring within 30 days</option>
+        <option value="60d" {% if expiry_filter == '60d' %}selected{% endif %}>Expiring within 60 days</option>
+        <option value="90d" {% if expiry_filter == '90d' %}selected{% endif %}>Expiring within 90 days</option>
+        <option value="safe" {% if expiry_filter == 'safe' %}selected{% endif %}>Safe (&gt; 90 days)</option>
+      </select>
+    </div>
+
+    <div class="flex items-end gap-2">
+      <button type="submit" class="h-9 px-4 text-xs font-medium rounded bg-[#143D2B] text-white hover:bg-[#0F2F21]">
+        Apply
+      </button>
+      {% if search_query or facility_filter or status_filter or expiry_filter %}
+        <a href="{% url 'inventory:expiry_monitor' %}" class="h-9 px-3 inline-flex items-center text-xs font-medium rounded border border-[#E3E6E3] bg-white text-[#2E3833] hover:bg-[#F7F8F6]">
+          Reset
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</form>
+
+<!-- Batches Table (FEFO Ordered) -->
+<section class="bg-white border border-[#E3E6E3] rounded overflow-hidden">
+  <div class="overflow-x-auto mr-scroll">
+    <table class="w-full text-left border-collapse">
+      <thead>
+        <tr class="bg-[#F7F8F6] border-b border-[#E3E6E3] text-[11px] font-semibold uppercase tracking-wider text-[#5C6660]">
+          <th scope="col" class="py-2.5 px-4">Batch Number</th>
+          <th scope="col" class="py-2.5 px-3">Medicine</th>
+          <th scope="col" class="py-2.5 px-3">Facility</th>
+          <th scope="col" class="py-2.5 px-3 text-right">Qty Remaining</th>
+          <th scope="col" class="py-2.5 px-3">Mfg Date</th>
+          <th scope="col" class="py-2.5 px-3">Expiry Date</th>
+          <th scope="col" class="py-2.5 px-3">Batch Status</th>
+          <th scope="col" class="py-2.5 px-4">Expiry Classification</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-[#EEF0EE] text-xs">
+        {% for row in batch_rows %}
+          <tr class="hover:bg-[#F7F8F6]/70 transition-colors">
+            <td class="py-3 px-4 font-medium text-[#1A201D] whitespace-nowrap">
+              {{ row.batch.batch_number }}
+              <span class="block text-[11px] text-[#6E7872]">{{ row.batch.batch_id }}</span>
+            </td>
+            <td class="py-3 px-3">
+              <a href="{% url 'medicines:detail' row.batch.medicine.medicine_id %}" class="font-medium text-[#1A201D] hover:text-[#143D2B]">
+                {{ row.batch.medicine.medicine_name }}
+              </a>
+            </td>
+            <td class="py-3 px-3 text-[#2E3833]">{{ row.batch.facility.facility_name }}</td>
+            <td class="py-3 px-3 text-right font-medium tabular-nums">{{ row.batch.quantity_remaining }}</td>
+            <td class="py-3 px-3 text-[#5C6660] tabular-nums whitespace-nowrap">{{ row.batch.manufacturing_date|date:"Y-m-d" }}</td>
+            <td class="py-3 px-3 font-medium text-[#1A201D] tabular-nums whitespace-nowrap">{{ row.batch.expiry_date|date:"Y-m-d" }}</td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <span class="inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded border {% if row.batch.batch_status == 'expired' %}bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]{% elif row.batch.batch_status == 'quarantined' %}bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]{% elif row.batch.batch_status == 'active' %}bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]{% else %}bg-[#F7F8F6] text-[#5C6660] border-[#E3E6E3]{% endif %}">
+                {{ row.batch.get_batch_status_display }}
+              </span>
+              {% if row.batch.quarantine_reason %}
+                <span class="block text-[10px] text-[#B45309] mt-0.5">{{ row.batch.quarantine_reason }}</span>
+              {% endif %}
+            </td>
+            <td class="py-3 px-4 whitespace-nowrap">
+              <span class="inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded border {% if row.expiry_class == 'Expired' %}bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]{% elif row.expiry_class == 'Expiring within 30 days' or row.expiry_class == 'Expiring within 60 days' %}bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]{% elif row.expiry_class == 'Expiring within 90 days' %}bg-[#EEF5F4] text-[#2A6F68] border-[#CFE0DD]{% else %}bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]{% endif %}">
+                {{ row.expiry_class }}
+              </span>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="8" class="py-8 px-4 text-center text-xs text-[#5C6660]">
+              No batches match the selected filters.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% include 'partials/pagination.html' with page_obj=page_obj query_string=query_string %}
+</section>
+{% endblock %}

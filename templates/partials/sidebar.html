@@ -1,0 +1,110 @@
+<nav class="flex-1 px-3 py-4 space-y-6 overflow-y-auto mr-scroll" aria-label="Primary Navigation">
+  <div>
+    <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#6E7872]">
+      Supply Intelligence
+    </p>
+    <ul class="space-y-0.5">
+      <li>
+        <a href="{% url 'core:overview' %}"
+           class="flex items-center gap-2.5 px-3 py-2 text-sm font-medium rounded transition-colors {% if active_nav == 'overview' %}bg-[#143D2B] text-white{% else %}text-[#2E3833] hover:bg-[#EDF0ED] hover:text-[#143D2B]{% endif %}">
+          {% include 'partials/icon.html' with name='overview' class='w-4 h-4 shrink-0' %}
+          <span>Overview</span>
+        </a>
+      </li>
+      <li>
+        <a href="{% url 'core:assistant' %}"
+           class="flex items-center gap-2.5 px-3 py-2 text-sm font-medium rounded transition-colors {% if active_nav == 'assistant' %}bg-[#143D2B] text-white{% else %}text-[#2E3833] hover:bg-[#EDF0ED] hover:text-[#143D2B]{% endif %}">
+          {% include 'partials/icon.html' with name='info' class='w-4 h-4 shrink-0' %}
+          <span>Operational Assistant</span>
+        </a>
+      </li>
+      <li>
+        <a href="{% url 'facilities:index' %}"
+           class="flex items-center gap-2.5 px-3 py-2 text-sm font-medium rounded transition-colors {% if active_nav == 'facilities' %}bg-[#143D2B] text-white{% else %}text-[#2E3833] hover:bg-[#EDF0ED] hover:text-[#143D2B]{% endif %}">
+          {% include 'partials/icon.html' with name='facilities' class='w-4 h-4 shrink-0' %}
+          <span>Facilities</span>
+        </a>
+      </li>
+      <li>
+        <a href="{% url 'medicines:index' %}"
+           class="flex items-center gap-2.5 px-3 py-2 text-sm font-medium rounded transition-colors {% if active_nav == 'medicines' %}bg-[#143D2B] text-white{% else %}text-[#2E3833] hover:bg-[#EDF0ED] hover:text-[#143D2B]{% endif %}">
+          {% include 'partials/icon.html' with name='pill' class='w-4 h-4 shrink-0' %}
+          <span>Medicine Master</span>
+        </a>
+      </li>
+      <li>
+        <a href="{% url 'inventory:index' %}"
+           class="flex items-center gap-2.5 px-3 py-2 text-sm font-medium rounded transition-colors {% if active_nav == 'inventory' %}bg-[#143D2B] text-white{% else %}text-[#2E3833] hover:bg-[#EDF0ED] hover:text-[#143D2B]{% endif %}">
+          {% include 'partials/icon.html' with name='inventory' class='w-4 h-4 shrink-0' %}
+          <span>Medicine Inventory</span>
+        </a>
+      </li>
+      <li>
+        <a href="{% url 'forecasting:index' %}"
+           class="flex items-center gap-2.5 px-3 py-2 text-sm font-medium rounded transition-colors {% if active_nav == 'predictions' %}bg-[#143D2B] text-white{% else %}text-[#2E3833] hover:bg-[#EDF0ED] hover:text-[#143D2B]{% endif %}">
+          {% include 'partials/icon.html' with name='predictions' class='w-4 h-4 shrink-0' %}
+          <span>Stock Predictions</span>
+        </a>
+      </li>
+      <li>
+        <a href="{% url 'inventory:expiry_monitor' %}"
+           class="flex items-center gap-2.5 px-3 py-2 text-sm font-medium rounded transition-colors {% if active_nav == 'expiry_monitor' %}bg-[#143D2B] text-white{% else %}text-[#2E3833] hover:bg-[#EDF0ED] hover:text-[#143D2B]{% endif %}">
+          {% include 'partials/icon.html' with name='expiry' class='w-4 h-4 shrink-0' %}
+          <span>Expiry Monitor</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <div>
+    <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#6E7872]">
+      Operations
+    </p>
+    <ul class="space-y-0.5">
+      <li>
+        <a href="{% url 'redistribution:index' %}"
+           class="flex items-center gap-2.5 px-3 py-2 text-sm font-medium rounded transition-colors {% if active_nav == 'redistribution' %}bg-[#143D2B] text-white{% else %}text-[#2E3833] hover:bg-[#EDF0ED] hover:text-[#143D2B]{% endif %}">
+          {% include 'partials/icon.html' with name='redistribution' class='w-4 h-4 shrink-0' %}
+          <span>Redistribution</span>
+        </a>
+      </li>
+      <li>
+        <a href="{% url 'procurement:index' %}"
+           class="flex items-center gap-2.5 px-3 py-2 text-sm font-medium rounded transition-colors {% if active_nav == 'procurement' %}bg-[#143D2B] text-white{% else %}text-[#2E3833] hover:bg-[#EDF0ED] hover:text-[#143D2B]{% endif %}">
+          {% include 'partials/icon.html' with name='procurement' class='w-4 h-4 shrink-0' %}
+          <span>Procurement</span>
+        </a>
+      </li>
+      <li>
+        <a href="{% url 'core:reports' %}"
+           class="flex items-center gap-2.5 px-3 py-2 text-sm font-medium rounded transition-colors {% if active_nav == 'reports' %}bg-[#143D2B] text-white{% else %}text-[#2E3833] hover:bg-[#EDF0ED] hover:text-[#143D2B]{% endif %}">
+          {% include 'partials/icon.html' with name='reports' class='w-4 h-4 shrink-0' %}
+          <span>Reports</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <div class="pt-3 border-t border-[#E3E6E3]">
+    <ul class="space-y-0.5">
+      <li>
+        <a href="{% url 'accounts:settings' %}"
+           class="flex items-center gap-2.5 px-3 py-2 text-sm font-medium rounded transition-colors {% if active_nav == 'settings' %}bg-[#143D2B] text-white{% else %}text-[#2E3833] hover:bg-[#EDF0ED] hover:text-[#143D2B]{% endif %}">
+          {% include 'partials/icon.html' with name='settings' class='w-4 h-4 shrink-0' %}
+          <span>Settings</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<div class="px-4 py-3 border-t border-[#E3E6E3] bg-[#F4F6F4]">
+  <div class="flex items-center justify-between text-xs text-[#5C6660]">
+    <span class="font-medium text-[#2E3833]">Network Status</span>
+    <span class="inline-flex items-center gap-1.5 text-[#15803D] font-medium">
+      <span class="w-1.5 h-1.5 rounded-full bg-[#15803D]"></span>
+      Operational
+    </span>
+  </div>
+  <p class="mt-0.5 text-[11px] text-[#6E7872]">Foundation v0.1 · Sample Telemetry</p>
+</div>

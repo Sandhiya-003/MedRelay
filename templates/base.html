@@ -1,0 +1,88 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}{{ page_title|default:"Supply Overview" }} · MedRelay{% endblock %}</title>
+
+  <!-- Typography: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              DEFAULT: '#143D2B',
+              dark: '#0E2C1F',
+            },
+            teal: {
+              DEFAULT: '#2A6F68',
+            },
+            canvas: '#F7F8F6',
+            charcoal: '#1A201D',
+            muted: '#5C6660',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- MedRelay Design System -->
+  <link rel="stylesheet" href="{% static 'css/medrelay.css' %}" />
+
+  <!-- HTMX & Chart.js -->
+  <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="{% static 'js/app.js' %}" defer></script>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-[#F7F8F6] text-[#1A201D] min-h-screen flex flex-col">
+  <!-- Top Navigation -->
+  {% include 'partials/topbar.html' %}
+
+  <div class="flex flex-1 min-h-0">
+    <!-- Desktop Fixed Sidebar -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-60 lg:shrink-0 bg-white border-r border-[#E3E6E3]">
+      {% include 'partials/sidebar.html' %}
+    </aside>
+
+    <!-- Mobile Slide-Over Sidebar -->
+    <div id="mobile-sidebar-backdrop" class="hidden fixed inset-0 z-40 bg-[#1A201D]/40 lg:hidden" aria-hidden="true"></div>
+    <aside
+      id="mobile-sidebar"
+      class="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-[#E3E6E3] flex flex-col transform -translate-x-full transition-transform duration-200 ease-out lg:hidden"
+      aria-label="Mobile Navigation">
+      <div class="h-14 px-4 border-b border-[#E3E6E3] flex items-center justify-between">
+        <span class="text-sm font-semibold text-[#1A201D]">MedRelay Navigation</span>
+        <button
+          id="mobile-menu-close"
+          type="button"
+          aria-label="Close navigation menu"
+          class="p-1.5 rounded text-[#5C6660] hover:bg-[#F4F6F4] hover:text-[#1A201D]">
+          {% include 'partials/icon.html' with name='x' class='w-4 h-4' %}
+        </button>
+      </div>
+      {% include 'partials/sidebar.html' %}
+    </aside>
+
+    <!-- Main Workspace Content -->
+    <main class="flex-1 min-w-0 px-4 py-6 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto">
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+  </div>
+
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

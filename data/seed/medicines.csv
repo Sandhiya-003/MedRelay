@@ -1,0 +1,41 @@
+medicine_id,medicine_name,generic_name,brand_name,category,dosage_form,strength,unit_of_measure,storage_requirement,essential_medicine_flag
+M001,Amoxicillin 500 mg Capsule,Amoxicillin,,Antibiotics,capsule,500 mg,capsule,Store below 25°C in a dry place,Y
+M002,Amoxicillin + Clavulanic Acid 625 mg Tablet,Amoxicillin + Clavulanic Acid,Clavmox,Antibiotics,tablet,500 mg + 125 mg,tablet,Store below 25°C in a dry place,Y
+M003,Azithromycin 500 mg Tablet,Azithromycin,,Antibiotics,tablet,500 mg,tablet,Store below 25°C in a dry place,Y
+M004,Ciprofloxacin 500 mg Tablet,Ciprofloxacin,,Antibiotics,tablet,500 mg,tablet,Store below 25°C in a dry place,Y
+M005,Ceftriaxone 1 g Powder for Injection,Ceftriaxone Sodium,Ceftrix,Antibiotics,injection,1 g,vial,"Store below 25°C, protect from light and moisture",Y
+M006,Doxycycline 100 mg Capsule,Doxycycline,,Antibiotics,capsule,100 mg,capsule,Store below 25°C in a dry place,Y
+M007,Paracetamol 500 mg Tablet,Paracetamol,,Analgesics,tablet,500 mg,tablet,Store below 25°C in a dry place,Y
+M008,Paracetamol 125 mg/5 mL Oral Suspension,Paracetamol,Febrol,Analgesics,syrup,125 mg/5 mL,bottle,"Store below 25°C, protect from light and moisture",Y
+M009,Ibuprofen 400 mg Tablet,Ibuprofen,,Analgesics,tablet,400 mg,tablet,Store below 25°C in a dry place,Y
+M010,Diclofenac Sodium 50 mg Tablet,Diclofenac Sodium,,Analgesics,tablet,50 mg,tablet,Store below 25°C in a dry place,N
+M011,Metformin 500 mg Tablet,Metformin Hydrochloride,,Antidiabetics,tablet,500 mg,tablet,Store below 25°C in a dry place,Y
+M012,Glimepiride 2 mg Tablet,Glimepiride,,Antidiabetics,tablet,2 mg,tablet,Store below 25°C in a dry place,Y
+M013,Human Insulin Isophane 40 IU/mL Injection (10 mL vial),Human Insulin (Isophane),,Antidiabetics,injection,40 IU/mL,vial,Refrigerate at 2-8°C; do not freeze,Y
+M014,Gliclazide 80 mg Tablet,Gliclazide,,Antidiabetics,tablet,80 mg,tablet,Store below 25°C in a dry place,N
+M015,Amlodipine 5 mg Tablet,Amlodipine Besilate,,Antihypertensives,tablet,5 mg,tablet,Store below 25°C in a dry place,Y
+M016,Telmisartan 40 mg Tablet,Telmisartan,Telmisar,Antihypertensives,tablet,40 mg,tablet,Store below 25°C in a dry place,Y
+M017,Enalapril 5 mg Tablet,Enalapril Maleate,,Antihypertensives,tablet,5 mg,tablet,Store below 25°C in a dry place,Y
+M018,Losartan Potassium 50 mg Tablet,Losartan Potassium,,Antihypertensives,tablet,50 mg,tablet,Store below 25°C in a dry place,Y
+M019,Atorvastatin 20 mg Tablet,Atorvastatin Calcium,,Cardiovascular,tablet,20 mg,tablet,Store below 25°C in a dry place,Y
+M020,Aspirin 75 mg Gastro-resistant Tablet,Aspirin,,Cardiovascular,tablet,75 mg,tablet,Store below 25°C in a dry place,Y
+M021,Clopidogrel 75 mg Tablet,Clopidogrel Bisulfate,,Cardiovascular,tablet,75 mg,tablet,Store below 25°C in a dry place,Y
+M022,Metoprolol Succinate 50 mg Extended-release Tablet,Metoprolol Succinate,,Cardiovascular,tablet,50 mg,tablet,Store below 25°C in a dry place,Y
+M023,Pantoprazole 40 mg Tablet,Pantoprazole Sodium,,Gastrointestinal,tablet,40 mg,tablet,Store below 25°C in a dry place,Y
+M024,Ondansetron 4 mg Tablet,Ondansetron,,Gastrointestinal,tablet,4 mg,tablet,Store below 25°C in a dry place,Y
+M025,Oral Rehydration Salts (WHO formula) 20.5 g Sachet,Oral Rehydration Salts,,Gastrointestinal,sachet,20.5 g,sachet,Store below 30°C,Y
+M026,Domperidone 10 mg Tablet,Domperidone,,Gastrointestinal,tablet,10 mg,tablet,Store below 25°C in a dry place,N
+M027,Adrenaline (Epinephrine) 1 mg/mL Injection,Epinephrine,,Emergency,injection,1 mg/mL,ampoule,"Store below 25°C, protect from light and moisture",Y
+M028,Atropine Sulfate 0.6 mg/mL Injection,Atropine Sulfate,,Emergency,injection,0.6 mg/mL,ampoule,"Store below 25°C, protect from light and moisture",Y
+M029,Hydrocortisone Sodium Succinate 100 mg Powder for Injection,Hydrocortisone Sodium Succinate,,Emergency,injection,100 mg,vial,"Store below 25°C, protect from light and moisture",Y
+M030,Diazepam 5 mg/mL Injection (2 mL ampoule),Diazepam,,Emergency,injection,5 mg/mL,ampoule,"Store below 25°C, protect from light and moisture",Y
+M031,Sodium Chloride 0.9% w/v Intravenous Infusion 500 mL,Sodium Chloride,,Emergency,infusion,0.9% w/v,bottle,Store below 30°C,Y
+M032,Salbutamol 100 mcg/dose Inhaler (200 doses),Salbutamol Sulfate,Asthavent,Respiratory,inhaler,100 mcg/dose,inhaler,Store below 25°C in a dry place,Y
+M033,Montelukast 10 mg Tablet,Montelukast Sodium,,Respiratory,tablet,10 mg,tablet,Store below 25°C in a dry place,N
+M034,Cetirizine 10 mg Tablet,Cetirizine Hydrochloride,,Respiratory,tablet,10 mg,tablet,Store below 25°C in a dry place,Y
+M035,Budesonide 200 mcg/dose Inhaler (200 doses),Budesonide,,Respiratory,inhaler,200 mcg/dose,inhaler,Store below 25°C in a dry place,Y
+M036,Folic Acid 5 mg Tablet,Folic Acid,,Vitamins & Supplements,tablet,5 mg,tablet,Store below 25°C in a dry place,Y
+M037,Iron (100 mg elemental) + Folic Acid (0.5 mg) Tablet,Ferrous Sulfate + Folic Acid,,Vitamins & Supplements,tablet,100 mg + 0.5 mg,tablet,Store below 25°C in a dry place,Y
+M038,Cholecalciferol (Vitamin D3) 60000 IU Capsule,Cholecalciferol,,Vitamins & Supplements,capsule,60000 IU,capsule,Store below 25°C in a dry place,N
+M039,Calcium Carbonate 500 mg + Vitamin D3 250 IU Tablet,Calcium Carbonate + Cholecalciferol,,Vitamins & Supplements,tablet,500 mg + 250 IU,tablet,Store below 25°C in a dry place,N
+M040,Vitamin B-Complex Tablet,Vitamin B-Complex,,Vitamins & Supplements,tablet,B1 + B2 + B6 + B12 + Niacinamide,tablet,Store below 25°C in a dry place,N

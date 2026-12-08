@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="mb-6 flex flex-col md:flex-row md:items-end md:justify-between gap-3">
+  <div>
+    <h1 class="text-xl font-semibold tracking-tight text-[#1A201D]">{{ page_title }}</h1>
+    <p class="mt-1 text-sm text-[#5C6660]">{{ page_subtitle }}</p>
+  </div>
+  <div class="flex items-center gap-2 self-start md:self-auto">
+    <a href="{% url 'core:assistant' %}" class="px-3 py-1.5 text-xs font-medium rounded bg-[#143D2B] text-white hover:bg-[#0F2F21]">
+      Operational Assistant
+    </a>
+    <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded border border-[#CFE0DD] bg-[#EEF5F4] text-[#143D2B] tabular-nums">
+      <span class="w-1.5 h-1.5 rounded-full bg-[#15803D]" aria-hidden="true"></span>
+      Snapshot {{ reference_date|date:"Y-m-d" }}
+    </span>
+  </div>
+</div>
+
+<!-- Primary Supply Intelligence Metrics -->
+<section aria-label="Supply summary metrics" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
+  {% for metric in summary_metrics %}
+    <div class="bg-white border border-[#E3E6E3] rounded p-4 flex flex-col justify-between">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-medium text-[#5C6660]">{{ metric.label }}</span>
+        <span class="p-1.5 rounded {% if metric.status == 'critical' %}bg-[#FEF2F2] text-[#B91C1C]{% elif metric.status == 'warning' %}bg-[#FFFBEB] text-[#B45309]{% elif metric.status == 'healthy' %}bg-[#F0FDF4] text-[#15803D]{% else %}bg-[#EEF5F4] text-[#143D2B]{% endif %}">
+          {% include 'partials/icon.html' with name=metric.icon class='w-4 h-4' %}
+        </span>
+      </div>
+      <div class="mt-3">
+        <p class="text-2xl font-semibold tracking-tight text-[#1A201D] tabular-nums">{{ metric.value }}</p>
+        <p class="mt-1 text-xs text-[#5C6660]">{{ metric.detail }}</p>
+      </div>
+      <div class="mt-3 pt-2.5 border-t border-[#EEF0EE]">
+        <span class="text-[11px] font-medium tabular-nums {% if metric.status == 'critical' %}text-[#B91C1C]{% elif metric.status == 'warning' %}text-[#B45309]{% elif metric.status == 'healthy' %}text-[#15803D]{% else %}text-[#2A6F68]{% endif %}">
+          {{ metric.trend }}
+        </span>
+      </div>
+    </div>
+  {% endfor %}
+</section>
+
+<!-- Integrated Operations KPI Strip -->
+<div class="mb-6 bg-white border border-[#E3E6E3] rounded px-4 py-2.5 flex flex-wrap items-center justify-between gap-4 text-xs tabular-nums">
+  <div class="flex flex-wrap items-center gap-x-6 gap-y-1">
+    <span><span class="text-[#5C6660]">Open Redistribution:</span> <strong class="text-[#143D2B]">{{ open_red_count }}</strong></span>
+    <span><span class="text-[#5C6660]">Unresolved Critical Shortages:</span> <strong class="text-[#B91C1C]">{{ unresolved_shortages_count }}</strong></span>
+    <span><span class="text-[#5C6660]">Procurement Awaiting Approval:</span> <strong class="text-[#B45309]">{{ proc_awaiting_count }}</strong></span>
+    <span><span class="text-[#5C6660]">Outstanding POs:</span> <strong class="text-[#2A6F68]">{{ outstanding_pos_count }}</strong></span>
+  </div>
+  <a href="{% url 'procurement:index' %}" class="font-medium text-[#143D2B] hover:text-[#2A6F68]">Review Procurement &rarr;</a>
+</div>
+
+<!-- AI Daily Supply Summary -->
+{% include 'partials/ai_explanation_card.html' %}
+
+<!-- Consumption Trend & Highest-Priority Shortage Alerts -->
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-4 mb-6">
+  <section class="xl:col-span-2 bg-white border border-[#E3E6E3] rounded p-5 flex flex-col">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-[#EEF0EE]">
+      <div>
+        <h2 class="text-sm font-semibold text-[#1A201D]">Network Daily Consumption Trend</h2>
+        <p class="text-xs text-[#5C6660] mt-0.5">Aggregated units dispensed per day over the trailing 30 days</p>
+      </div>
+      <span class="text-[11px] font-medium text-[#5C6660] bg-[#F7F8F6] border border-[#E3E6E3] px-2 py-0.5 rounded self-start sm:self-auto">
+        30-Day History
+      </span>
+    </div>
+    <div class="mt-4 relative h-64 w-full">
+      <canvas id="inventory-trend-chart" aria-label="Network daily consumption trend chart" role="img"></canvas>
+    </div>
+    {{ consumption_trend|json_script:"inventory-trend-data" }}
+  </section>
+
+  <!-- Highest-Priority Shortage Alerts -->
+  <section class="bg-white border border-[#E3E6E3] rounded p-5 flex flex-col">
+    <div class="flex items-center justify-between pb-4 border-b border-[#EEF0EE]">
+      <div>
+        <h2 class="text-sm font-semibold text-[#1A201D]">Priority Shortage Alerts</h2>
+        <p class="text-xs text-[#5C6660] mt-0.5">Earliest projected stockouts</p>
+      </div>
+      <a href="{% url 'forecasting:index' %}" class="text-xs font-medium text-[#143D2B] hover:text-[#2A6F68]">All &rarr;</a>
+    </div>
+    <ul class="divide-y divide-[#EEF0EE] flex-1 mt-1">
+      {% for item in shortage_alerts %}
+        <li class="py-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <a href="{% url 'forecasting:detail' item.facility_id item.medicine_id %}" class="text-xs font-semibold text-[#1A201D] hover:text-[#143D2B] truncate block">
+                {{ item.medicine.medicine_name }}
+              </a>
+              <p class="text-xs text-[#5C6660] mt-0.5 truncate">{{ item.facility.facility_name }} ({{ item.facility_id }})</p>
+            </div>
+            <span class="shrink-0 px-2 py-0.5 text-[11px] font-medium rounded border {% if item.risk_level == 'Critical' %}bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]{% else %}bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]{% endif %}">
+              {{ item.risk_level }}
+            </span>
+          </div>
+          <div class="mt-1.5 flex items-center justify-between text-[11px] text-[#5C6660] tabular-nums">
+            <span>Available: {{ item.available_stock }}</span>
+            <span>Stockout: {{ item.estimated_stockout_date|date:"Y-m-d" }} ({{ item.days_until_stockout }}d)</span>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+
+<!-- Decision Intelligence Grid: Redistribution, Procurement, Expiry, Recent Decisions -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+  <!-- Redistribution Opportunities -->
+  <section class="bg-white border border-[#E3E6E3] rounded overflow-hidden">
+    <div class="px-5 py-3.5 border-b border-[#EEF0EE] flex items-center justify-between">
+      <h2 class="text-sm font-semibold text-[#1A201D]">Top Redistribution Opportunities</h2>
+      <a href="{% url 'redistribution:index' %}" class="text-xs font-medium text-[#143D2B] hover:text-[#2A6F68]">View all &rarr;</a>
+    </div>
+    <ul class="divide-y divide-[#EEF0EE] text-xs">
+      {% for p in top_redistribution %}
+        <li class="px-5 py-3 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <a href="{% url 'redistribution:detail' p.proposal_id %}" class="font-medium text-[#143D2B] hover:underline">{{ p.proposal_id }}</a>
+            <span class="text-[#5C6660] ml-1">{{ p.source_facility_id }} &rarr; {{ p.destination_facility_id }} · {{ p.medicine.medicine_name }}</span>
+          </div>
+          <span class="font-semibold tabular-nums shrink-0">{{ p.proposed_quantity }} units</span>
+        </li>
+      {% empty %}
+        <li class="px-5 py-6 text-center text-[#5C6660]">No open redistribution proposals.</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <!-- Unresolved Procurement Requirements -->
+  <section class="bg-white border border-[#E3E6E3] rounded overflow-hidden">
+    <div class="px-5 py-3.5 border-b border-[#EEF0EE] flex items-center justify-between">
+      <h2 class="text-sm font-semibold text-[#1A201D]">Procurement Awaiting Approval</h2>
+      <a href="{% url 'procurement:index' %}" class="text-xs font-medium text-[#143D2B] hover:text-[#2A6F68]">View all &rarr;</a>
+    </div>
+    <ul class="divide-y divide-[#EEF0EE] text-xs">
+      {% for rec in top_procurement %}
+        <li class="px-5 py-3 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <a href="{% url 'procurement:detail' rec.recommendation_id %}" class="font-medium text-[#143D2B] hover:underline">{{ rec.recommendation_id }}</a>
+            <span class="text-[#5C6660] ml-1">{{ rec.facility_id }} · {{ rec.medicine.medicine_name }}</span>
+          </div>
+          <span class="font-semibold tabular-nums shrink-0">{{ rec.recommended_order_quantity }} units</span>
+        </li>
+      {% empty %}
+        <li class="px-5 py-6 text-center text-[#5C6660]">No recommendations awaiting approval.</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <!-- Important Expiry Risks -->
+  <section class="bg-white border border-[#E3E6E3] rounded overflow-hidden">
+    <div class="px-5 py-3.5 border-b border-[#EEF0EE] flex items-center justify-between">
+      <h2 class="text-sm font-semibold text-[#1A201D]">Near-Expiry Batches (&le; 30 Days)</h2>
+      <a href="{% url 'inventory:expiry_monitor' %}?expiry_window=30d" class="text-xs font-medium text-[#143D2B] hover:text-[#2A6F68]">Expiry Monitor &rarr;</a>
+    </div>
+    <ul class="divide-y divide-[#EEF0EE] text-xs tabular-nums">
+      {% for b in top_expiry_risks %}
+        <li class="px-5 py-3 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <span class="font-medium text-[#1A201D]">{{ b.batch_number }}</span>
+            <span class="text-[#5C6660] ml-1">{{ b.facility_id }} · {{ b.medicine.medicine_name }}</span>
+          </div>
+          <span class="text-[#B45309] font-medium shrink-0">{{ b.quantity_remaining }} · exp {{ b.expiry_date|date:"Y-m-d" }}</span>
+        </li>
+      {% empty %}
+        <li class="px-5 py-6 text-center text-[#5C6660]">No batches expiring within 30 days.</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <!-- Recent Operational Decisions -->
+  <section class="bg-white border border-[#E3E6E3] rounded overflow-hidden">
+    <div class="px-5 py-3.5 border-b border-[#EEF0EE]">
+      <h2 class="text-sm font-semibold text-[#1A201D]">Recent Operational Audit Events</h2>
+    </div>
+    <ul class="divide-y divide-[#EEF0EE] text-xs">
+      {% for ev in recent_decisions %}
+        <li class="px-5 py-3 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <span class="font-medium text-[#1A201D]">{{ ev.module }} · {{ ev.ref_id }}</span>
+            <p class="text-[11px] text-[#5C6660] truncate">{{ ev.event }} — {{ ev.notes }}</p>
+          </div>
+          <span class="text-[11px] text-[#6E7872] tabular-nums shrink-0">{{ ev.timestamp|date:"m-d H:i" }}</span>
+        </li>
+      {% empty %}
+        <li class="px-5 py-6 text-center text-[#5C6660]">No recent operational audit events.</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

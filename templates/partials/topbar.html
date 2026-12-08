@@ -1,0 +1,106 @@
+<header class="sticky top-0 z-30 h-14 bg-white border-b border-[#E3E6E3] px-4 lg:px-6 flex items-center justify-between gap-4">
+  <div class="flex items-center gap-3 min-w-0">
+    <!-- Mobile Sidebar Toggle -->
+    <button
+      id="mobile-menu-open"
+      type="button"
+      aria-label="Open navigation menu"
+      aria-expanded="false"
+      class="lg:hidden inline-flex items-center justify-center p-1.5 rounded border border-[#E3E6E3] text-[#2E3833] hover:bg-[#F4F6F4] focus:outline-none focus:ring-2 focus:ring-[#143D2B]/30">
+      {% include 'partials/icon.html' with name='menu' class='w-5 h-5' %}
+    </button>
+
+    <!-- MedRelay Logo & Identity -->
+    <a href="{% url 'core:overview' %}" class="flex items-center gap-2.5 shrink-0 focus:outline-none">
+      <span class="w-8 h-8 rounded bg-[#143D2B] text-white flex items-center justify-center shrink-0" aria-hidden="true">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 5v14"></path>
+          <path d="M5 12h14"></path>
+          <path d="M16 5h3v3"></path>
+        </svg>
+      </span>
+      <span class="flex flex-col leading-none">
+        <span class="text-sm font-semibold tracking-tight text-[#1A201D]">MedRelay</span>
+        <span class="text-[10px] font-medium text-[#5C6660] tracking-wide uppercase mt-0.5 hidden sm:block">Supply Intelligence</span>
+      </span>
+    </a>
+  </div>
+
+  <!-- Global Search Placeholder -->
+  <div class="flex-1 max-w-md hidden sm:block">
+    <label for="global-search-input" class="sr-only">Search medicines, facilities, or batches</label>
+    <div class="relative">
+      <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[#6E7872]">
+        {% include 'partials/icon.html' with name='search' class='w-4 h-4' %}
+      </span>
+      <input
+        id="global-search-input"
+        type="search"
+        placeholder="Search medicines, SKUs, or facilities..."
+        aria-label="Global search"
+        class="w-full h-9 pl-9 pr-14 text-xs bg-[#F7F8F6] border border-[#E3E6E3] rounded text-[#1A201D] placeholder-[#6E7872] focus:outline-none focus:bg-white focus:border-[#2A6F68] focus:ring-1 focus:ring-[#2A6F68]"
+      />
+      <span class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center">
+        <kbd class="px-1.5 py-0.5 text-[10px] font-medium text-[#6E7872] bg-white border border-[#E3E6E3] rounded">Ctrl K</kbd>
+      </span>
+    </div>
+  </div>
+
+  <!-- Right Controls: Notifications & Administrator Profile -->
+  <div class="flex items-center gap-3 shrink-0">
+    <!-- Notification Bell -->
+    <div class="relative">
+      <button
+        id="notification-toggle"
+        type="button"
+        aria-label="View supply notifications"
+        aria-expanded="false"
+        class="relative p-2 rounded border border-[#E3E6E3] text-[#2E3833] bg-white hover:bg-[#F7F8F6] focus:outline-none focus:ring-2 focus:ring-[#143D2B]/30">
+        {% include 'partials/icon.html' with name='bell' class='w-4 h-4' %}
+        <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#B91C1C]" aria-hidden="true"></span>
+      </button>
+
+      <!-- Notification Popover -->
+      <div
+        id="notification-popover"
+        class="hidden absolute right-0 mt-2 w-80 bg-white border border-[#E3E6E3] rounded shadow-sm z-40"
+        role="region"
+        aria-label="Recent notifications">
+        <div class="px-3.5 py-2.5 border-b border-[#E3E6E3] flex items-center justify-between">
+          <span class="text-xs font-semibold text-[#1A201D]">Operational Notices</span>
+          <span class="text-[10px] font-medium uppercase tracking-wider text-[#5C6660] bg-[#F4F6F4] px-1.5 py-0.5 rounded">Sample</span>
+        </div>
+        <ul class="divide-y divide-[#EEF0EE] max-h-72 overflow-y-auto">
+          {% if notifications %}
+            {% for item in notifications %}
+              <li class="px-3.5 py-2.5 hover:bg-[#F7F8F6]">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-medium text-[#1A201D]">{{ item.title }}</span>
+                  <span class="text-[11px] text-[#6E7872] shrink-0">{{ item.time }}</span>
+                </div>
+                <p class="mt-0.5 text-xs text-[#5C6660] leading-snug">{{ item.detail }}</p>
+              </li>
+            {% endfor %}
+          {% else %}
+            <li class="px-3.5 py-3 text-xs text-[#5C6660]">
+              No unread supply notices in this module view.
+            </li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+
+    <div class="h-6 w-px bg-[#E3E6E3] hidden sm:block" aria-hidden="true"></div>
+
+    <!-- Administrator Profile Section -->
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded bg-[#EEF5F4] border border-[#CFE0DD] text-[#143D2B] flex items-center justify-center text-xs font-semibold shrink-0" aria-hidden="true">
+        EV
+      </div>
+      <div class="hidden md:flex flex-col leading-tight">
+        <span class="text-xs font-semibold text-[#1A201D]">Dr. Elena Vance</span>
+        <span class="text-[11px] text-[#5C6660]">Supply Chain Admin</span>
+      </div>
+    </div>
+  </div>
+</header>

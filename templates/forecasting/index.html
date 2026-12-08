@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+  <div>
+    <h1 class="text-xl font-semibold tracking-tight text-[#1A201D]">{{ page_title }}</h1>
+    <p class="mt-1 text-sm text-[#5C6660]">{{ page_subtitle }}</p>
+  </div>
+  {% if reference_date %}
+    <span class="px-2.5 py-1 text-xs font-medium rounded border border-[#CFE0DD] bg-[#EEF5F4] text-[#143D2B] tabular-nums self-start sm:self-auto">
+      Snapshot {{ reference_date|date:"Y-m-d" }}
+      {% if forecast_generated_at %} · Updated {{ forecast_generated_at|date:"Y-m-d H:i" }}{% endif %}
+    </span>
+  {% endif %}
+</div>
+
+<!-- Overview Metrics -->
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+  <div class="bg-white border border-[#E3E6E3] rounded p-4">
+    <p class="text-xs font-medium text-[#5C6660]">Critical Stockout Risk</p>
+    <p class="mt-2 text-2xl font-semibold text-[#B91C1C] tabular-nums">{{ critical_count }}</p>
+    <p class="mt-1 text-[11px] text-[#5C6660]">Depleted or &le;7d without incoming PO</p>
+  </div>
+  <div class="bg-white border border-[#E3E6E3] rounded p-4">
+    <p class="text-xs font-medium text-[#5C6660]">High Stockout Risk</p>
+    <p class="mt-2 text-2xl font-semibold text-[#B45309] tabular-nums">{{ high_count }}</p>
+    <p class="mt-1 text-[11px] text-[#5C6660]">Stockout &le;14d or safety breach &le;7d</p>
+  </div>
+  <div class="bg-white border border-[#E3E6E3] rounded p-4">
+    <p class="text-xs font-medium text-[#5C6660]">Below Safety Stock (30d)</p>
+    <p class="mt-2 text-2xl font-semibold text-[#1A201D] tabular-nums">{{ safety_breach_count }}</p>
+    <p class="mt-1 text-[11px] text-[#5C6660]">Pairs projected below safety buffer</p>
+  </div>
+  <div class="bg-white border border-[#E3E6E3] rounded p-4">
+    <p class="text-xs font-medium text-[#5C6660]">Avg. Predicted Days to Stockout</p>
+    <p class="mt-2 text-2xl font-semibold text-[#143D2B] tabular-nums">
+      {% if avg_days_to_stockout != None %}{{ avg_days_to_stockout }}d{% else %}—{% endif %}
+    </p>
+    <p class="mt-1 text-[11px] text-[#5C6660]">Across pairs with positive demand</p>
+  </div>
+</section>
+
+<!-- Model Evaluation Comparison -->
+{% if evaluations %}
+<section class="mb-6 bg-white border border-[#E3E6E3] rounded overflow-hidden">
+  <div class="px-5 py-3.5 border-b border-[#EEF0EE] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+    <div>
+      <h2 class="text-sm font-semibold text-[#1A201D]">Forecasting Model Evaluation (Chronological Holdout)</h2>
+      <p class="text-xs text-[#5C6660]">Compared against Moving Average baseline on the 30-day test window</p>
+    </div>
+  </div>
+  <div class="overflow-x-auto mr-scroll">
+    <table class="w-full text-left border-collapse">
+      <thead>
+        <tr class="bg-[#F7F8F6] border-b border-[#E3E6E3] text-[11px] font-semibold uppercase tracking-wider text-[#5C6660]">
+          <th scope="col" class="py-2 px-4">Model</th>
+          <th scope="col" class="py-2 px-3">Eval Period</th>
+          <th scope="col" class="py-2 px-3 text-right">MAE</th>
+          <th scope="col" class="py-2 px-3 text-right">RMSE</th>
+          <th scope="col" class="py-2 px-3 text-right">WAPE</th>
+          <th scope="col" class="py-2 px-4">Selection</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-[#EEF0EE] text-xs tabular-nums">
+        {% for ev in evaluations %}
+          <tr class="{% if ev.is_best_model %}bg-[#F0FDF4]/50{% endif %}">
+            <td class="py-2.5 px-4 font-medium text-[#1A201D]">{{ ev.model_name }}</td>
+            <td class="py-2.5 px-3 text-[#5C6660]">{{ ev.evaluation_period_start|date:"Y-m-d" }} to {{ ev.evaluation_period_end|date:"Y-m-d" }}</td>
+            <td class="py-2.5 px-3 text-right">{{ ev.mae }}</td>
+            <td class="py-2.5 px-3 text-right">{{ ev.rmse }}</td>
+            <td class="py-2.5 px-3 text-right font-semibold">{{ ev.wape_percent }}%</td>
+            <td class="py-2.5 px-4">
+              {% if ev.is_best_model %}
+                <span class="inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded border bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]">
+                  Selected Best
+                </span>
+              {% else %}
+                <span class="text-[11px] text-[#6E7872]">Evaluated</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+<!-- Filters -->
+<form method="get" class="mb-4 bg-white border border-[#E3E6E3] rounded p-4">
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+    <div>
+      <label for="pred-search" class="block text-[11px] font-medium text-[#5C6660] mb-1">Search</label>
+      <input
+        id="pred-search"
+        type="search"
+        name="q"
+        value="{{ search_query }}"
+        placeholder="Medicine or facility..."
+        class="w-full h-9 px-3 text-xs bg-[#F7F8F6] border border-[#E3E6E3] rounded text-[#1A201D] placeholder-[#6E7872] focus:outline-none focus:bg-white focus:border-[#2A6F68]" />
+    </div>
+
+    <div>
+      <label for="pred-facility" class="block text-[11px] font-medium text-[#5C6660] mb-1">Facility</label>
+      <select id="pred-facility" name="facility" class="w-full h-9 px-2.5 text-xs bg-white border border-[#E3E6E3] rounded text-[#1A201D]">
+        <option value="">All Facilities</option>
+        {% for fac in facilities %}
+          <option value="{{ fac.facility_id }}" {% if facility_filter == fac.facility_id %}selected{% endif %}>
+            {{ fac.facility_id }} · {{ fac.facility_name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <label for="pred-category" class="block text-[11px] font-medium text-[#5C6660] mb-1">Category</label>
+      <select id="pred-category" name="category" class="w-full h-9 px-2.5 text-xs bg-white border border-[#E3E6E3] rounded text-[#1A201D]">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+          <option value="{{ cat }}" {% if category_filter == cat %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <label for="pred-risk" class="block text-[11px] font-medium text-[#5C6660] mb-1">Risk Level</label>
+      <select id="pred-risk" name="risk" class="w-full h-9 px-2.5 text-xs bg-white border border-[#E3E6E3] rounded text-[#1A201D]">
+        <option value="">All Risk Levels</option>
+        <option value="Critical" {% if risk_filter == 'Critical' %}selected{% endif %}>Critical</option>
+        <option value="High" {% if risk_filter == 'High' %}selected{% endif %}>High</option>
+        <option value="Medium" {% if risk_filter == 'Medium' %}selected{% endif %}>Medium</option>
+        <option value="Low" {% if risk_filter == 'Low' %}selected{% endif %}>Low</option>
+      </select>
+    </div>
+
+    <div class="flex items-end gap-2">
+      <button type="submit" class="h-9 px-4 text-xs font-medium rounded bg-[#143D2B] text-white hover:bg-[#0F2F21]">
+        Apply
+      </button>
+      {% if search_query or facility_filter or category_filter or risk_filter %}
+        <a href="{% url 'forecasting:index' %}" class="h-9 px-3 inline-flex items-center text-xs font-medium rounded border border-[#E3E6E3] bg-white text-[#2E3833] hover:bg-[#F7F8F6]">
+          Reset
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</form>
+
+<!-- Stockout Alerts Table -->
+<section class="bg-white border border-[#E3E6E3] rounded overflow-hidden">
+  <div class="overflow-x-auto mr-scroll">
+    <table class="w-full text-left border-collapse">
+      <thead>
+        <tr class="bg-[#F7F8F6] border-b border-[#E3E6E3] text-[11px] font-semibold uppercase tracking-wider text-[#5C6660]">
+          <th scope="col" class="py-2.5 px-4">Facility</th>
+          <th scope="col" class="py-2.5 px-3">Medicine</th>
+          <th scope="col" class="py-2.5 px-3 text-right">Available</th>
+          <th scope="col" class="py-2.5 px-3 text-right">Avg Pred. Demand</th>
+          <th scope="col" class="py-2.5 px-3">Est. Stockout</th>
+          <th scope="col" class="py-2.5 px-3 text-right">Days Left</th>
+          <th scope="col" class="py-2.5 px-3">Risk Level</th>
+          <th scope="col" class="py-2.5 px-4">Recommended Attention</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-[#EEF0EE] text-xs">
+        {% for row in page_obj %}
+          <tr class="hover:bg-[#F7F8F6]/70 transition-colors">
+            <td class="py-3 px-4">
+              <p class="font-medium text-[#1A201D]">{{ row.facility.facility_name }}</p>
+              <p class="text-[11px] text-[#6E7872]">{{ row.facility.facility_id }}</p>
+            </td>
+            <td class="py-3 px-3">
+              <a href="{% url 'forecasting:detail' row.facility.facility_id row.medicine.medicine_id %}" class="font-medium text-[#143D2B] hover:underline">
+                {{ row.medicine.medicine_name }}
+              </a>
+              <p class="text-[11px] text-[#6E7872]">{{ row.medicine.medicine_id }} · {{ row.medicine.category }}</p>
+            </td>
+            <td class="py-3 px-3 text-right tabular-nums font-medium">{{ row.available_stock }}</td>
+            <td class="py-3 px-3 text-right tabular-nums text-[#5C6660]">{{ row.avg_predicted_daily_demand }}/d</td>
+            <td class="py-3 px-3 tabular-nums whitespace-nowrap text-[#2E3833]">
+              {% if row.estimated_stockout_date %}{{ row.estimated_stockout_date|date:"Y-m-d" }}{% else %}No stockout{% endif %}
+            </td>
+            <td class="py-3 px-3 text-right tabular-nums font-semibold">
+              {% if row.days_until_stockout != None %}{{ row.days_until_stockout }}d{% else %}—{% endif %}
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <span class="inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded border {% if row.risk_level == 'Critical' %}bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]{% elif row.risk_level == 'High' %}bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]{% elif row.risk_level == 'Medium' %}bg-[#EEF5F4] text-[#2A6F68] border-[#CFE0DD]{% else %}bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]{% endif %}">
+                {{ row.risk_level }}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-[#5C6660]">
+              <a href="{% url 'forecasting:detail' row.facility.facility_id row.medicine.medicine_id %}" class="hover:text-[#143D2B]">
+                {{ row.recommended_attention }} &rarr;
+              </a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="8" class="py-8 px-4 text-center text-xs text-[#5C6660]">
+              No stockout predictions found. Run <code class="px-1 py-0.5 bg-[#F4F6F4] rounded">generate_stockout_predictions</code>.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% include 'partials/pagination.html' with page_obj=page_obj query_string=query_string %}
+</section>
+{% endblock %}

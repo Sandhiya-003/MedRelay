@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="mb-4">
+  <a href="{% url 'forecasting:index' %}" class="text-xs font-medium text-[#143D2B] hover:text-[#2A6F68]">
+    &larr; Back to Stock Predictions
+  </a>
+</div>
+
+<div class="mb-6 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+  <div>
+    <h1 class="text-xl font-semibold tracking-tight text-[#1A201D]">{{ prediction.medicine.medicine_name }}</h1>
+    <p class="mt-1 text-sm text-[#5C6660]">{{ prediction.facility.facility_name }} ({{ prediction.facility.facility_id }}) · Reference Date {{ prediction.reference_date|date:"Y-m-d" }}</p>
+  </div>
+  <span class="inline-flex items-center self-start px-2.5 py-1 text-xs font-medium rounded border {% if prediction.risk_level == 'Critical' %}bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]{% elif prediction.risk_level == 'High' %}bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]{% elif prediction.risk_level == 'Medium' %}bg-[#EEF5F4] text-[#2A6F68] border-[#CFE0DD]{% else %}bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]{% endif %}">
+    Risk: {{ prediction.risk_level }}
+  </span>
+</div>
+
+<!-- Transparent Deterministic & AI Explanation -->
+{% include 'partials/ai_explanation_card.html' %}
+
+<section class="mb-6 bg-white border border-[#E3E6E3] rounded p-5">
+  <h2 class="text-sm font-semibold text-[#1A201D]">Risk Assessment Explanation</h2>
+  <p class="mt-2 text-xs text-[#2E3833] leading-relaxed">{{ prediction.explanation }}</p>
+</section>
+
+<!-- Inventory Position & Projected Balances -->
+<section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
+  <div class="bg-white border border-[#E3E6E3] rounded p-4">
+    <p class="text-[11px] font-medium text-[#5C6660]">Available Stock</p>
+    <p class="mt-1 text-lg font-semibold text-[#1A201D] tabular-nums">{{ prediction.available_stock }}</p>
+    <p class="text-[11px] text-[#6E7872] tabular-nums">{{ prediction.current_stock }} curr &minus; {{ prediction.reserved_stock }} res</p>
+  </div>
+  <div class="bg-white border border-[#E3E6E3] rounded p-4">
+    <p class="text-[11px] font-medium text-[#5C6660]">Safety Stock</p>
+    <p class="mt-1 text-lg font-semibold text-[#1A201D] tabular-nums">{{ prediction.safety_stock }}</p>
+    <p class="text-[11px] text-[#6E7872] tabular-nums">Reorder: {{ prediction.reorder_level }}</p>
+  </div>
+  <div class="bg-white border border-[#E3E6E3] rounded p-4">
+    <p class="text-[11px] font-medium text-[#5C6660]">Avg Pred. Demand</p>
+    <p class="mt-1 text-lg font-semibold text-[#143D2B] tabular-nums">{{ prediction.avg_predicted_daily_demand }}/d</p>
+  </div>
+  <div class="bg-white border border-[#E3E6E3] rounded p-4">
+    <p class="text-[11px] font-medium text-[#5C6660]">Est. Stockout</p>
+    <p class="mt-1 text-lg font-semibold text-[#B91C1C] tabular-nums">
+      {% if prediction.days_until_stockout != None %}{{ prediction.days_until_stockout }}d{% else %}—{% endif %}
+    </p>
+    <p class="text-[11px] text-[#6E7872] tabular-nums">{{ prediction.estimated_stockout_date|date:"Y-m-d"|default:"None" }}</p>
+  </div>
+  <div class="bg-white border border-[#E3E6E3] rounded p-4">
+    <p class="text-[11px] font-medium text-[#5C6660]">Projected (7d / 14d)</p>
+    <p class="mt-1 text-lg font-semibold text-[#1A201D] tabular-nums">{{ prediction.projected_stock_7d }} / {{ prediction.projected_stock_14d }}</p>
+  </div>
+  <div class="bg-white border border-[#E3E6E3] rounded p-4">
+    <p class="text-[11px] font-medium text-[#5C6660]">Projected (30d)</p>
+    <p class="mt-1 text-lg font-semibold text-[#1A201D] tabular-nums">{{ prediction.projected_stock_30d }}</p>
+  </div>
+</section>
+
+<!-- Projected Stock Balance Chart -->
+<section class="mb-6 bg-white border border-[#E3E6E3] rounded p-5">
+  <div class="pb-3 border-b border-[#EEF0EE] flex items-center justify-between">
+    <div>
+      <h2 class="text-sm font-semibold text-[#1A201D]">Projected Stock Balance (30-Day Deterministic Simulation)</h2>
+      <p class="text-xs text-[#5C6660]">Closing balance vs. safety stock threshold, accounting for confirmed incoming purchase orders</p>
+    </div>
+  </div>
+  <div class="mt-4 relative h-64 w-full">
+    <canvas id="stockout-trajectory-chart" aria-label="Projected stock balance chart" role="img"></canvas>
+  </div>
+  {{ chart_payload|json_script:"stockout-trajectory-data" }}
+</section>
+
+<!-- Incoming Purchase Orders & Day-by-Day Table -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+  <section class="bg-white border border-[#E3E6E3] rounded overflow-hidden">
+    <div class="px-5 py-3.5 border-b border-[#EEF0EE]">
+      <h2 class="text-sm font-semibold text-[#1A201D]">Confirmed Incoming Purchase Orders</h2>
+    </div>
+    <ul class="divide-y divide-[#EEF0EE] text-xs">
+      {% for po in incoming_pos %}
+        <li class="px-5 py-3">
+          <div class="flex items-center justify-between">
+            <span class="font-medium text-[#1A201D]">{{ po.purchase_order_id }}</span>
+            <span class="text-[11px] text-[#5C6660]">{{ po.get_order_status_display }}</span>
+          </div>
+          <p class="mt-1 text-[#5C6660]">Supplier: {{ po.supplier.supplier_name }}</p>
+          <div class="mt-1 flex justify-between text-[11px] tabular-nums">
+            <span>Expected: {{ po.expected_delivery_date|date:"Y-m-d" }}</span>
+            <span class="font-medium text-[#143D2B]">Ordered: {{ po.ordered_quantity }} (Rec: {{ po.received_quantity }})</span>
+          </div>
+        </li>
+      {% empty %}
+        <li class="px-5 py-6 text-center text-[#5C6660]">No confirmed open purchase orders in window.</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="lg:col-span-2 bg-white border border-[#E3E6E3] rounded overflow-hidden">
+    <div class="px-5 py-3.5 border-b border-[#EEF0EE]">
+      <h2 class="text-sm font-semibold text-[#1A201D]">Day-by-Day Projection Ledger</h2>
+    </div>
+    <div class="overflow-x-auto max-h-96 mr-scroll">
+      <table class="w-full text-left border-collapse">
+        <thead class="sticky top-0 bg-[#F7F8F6] border-b border-[#E3E6E3] text-[11px] font-semibold uppercase tracking-wider text-[#5C6660]">
+          <tr>
+            <th class="py-2 px-4">Date</th>
+            <th class="py-2 px-3 text-right">Opening</th>
+            <th class="py-2 px-3 text-right">Incoming PO</th>
+            <th class="py-2 px-3 text-right">Pred. Demand</th>
+            <th class="py-2 px-4 text-right">Closing</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#EEF0EE] text-xs tabular-nums">
+          {% for row in trajectory %}
+            <tr class="{% if row.closing == 0 %}bg-[#FEF2F2]/60{% elif row.incoming_po > 0 %}bg-[#F0FDF4]/50{% endif %}">
+              <td class="py-2 px-4 text-[#1A201D]">{{ row.date }}</td>
+              <td class="py-2 px-3 text-right text-[#5C6660]">{{ row.opening }}</td>
+              <td class="py-2 px-3 text-right font-medium text-[#15803D]">
+                {% if row.incoming_po > 0 %}+{{ row.incoming_po }}{% else %}0{% endif %}
+              </td>
+              <td class="py-2 px-3 text-right text-[#5C6660]">{{ row.demand }}</td>
+              <td class="py-2 px-4 text-right font-semibold text-[#1A201D]">{{ row.closing }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

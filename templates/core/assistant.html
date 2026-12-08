@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+  <div>
+    <h1 class="text-xl font-semibold tracking-tight text-[#1A201D]">{{ page_title }}</h1>
+    <p class="mt-1 text-sm text-[#5C6660]">{{ page_subtitle }}</p>
+  </div>
+  <span class="px-2.5 py-1 text-xs font-medium rounded border border-[#CFE0DD] bg-[#EEF5F4] text-[#143D2B] tabular-nums self-start sm:self-auto">
+    Read-Only Decision Support · Ref {{ reference_date|date:"Y-m-d" }}
+  </span>
+</div>
+
+<!-- Query Form -->
+<section class="mb-6 bg-white border border-[#E3E6E3] rounded p-5">
+  <form method="post" class="space-y-3">
+    {% csrf_token %}
+    <label for="assistant-question" class="block text-xs font-semibold text-[#1A201D]">
+      Ask a supply-chain operational question
+    </label>
+    <div class="flex flex-col sm:flex-row gap-2">
+      <input
+        id="assistant-question"
+        type="text"
+        name="question"
+        value="{{ question }}"
+        maxlength="500"
+        placeholder="e.g. Which facilities are at the highest stockout risk?"
+        class="flex-1 h-10 px-3 text-sm bg-[#F7F8F6] border border-[#E3E6E3] rounded text-[#1A201D] placeholder-[#6E7872] focus:outline-none focus:bg-white focus:border-[#2A6F68]" />
+      <button type="submit" class="h-10 px-5 text-xs font-medium rounded bg-[#143D2B] text-white hover:bg-[#0F2F21] shrink-0">
+        Query System
+      </button>
+    </div>
+  </form>
+
+  <div class="mt-4 pt-3 border-t border-[#EEF0EE]">
+    <p class="text-[11px] font-medium text-[#5C6660] mb-2">Example Operational Queries</p>
+    <div class="flex flex-wrap gap-2">
+      {% for sq in sample_questions %}
+        <a href="?q={{ sq|urlencode }}" class="px-2.5 py-1 text-[11px] rounded border border-[#E3E6E3] bg-[#F7F8F6] text-[#2E3833] hover:bg-[#EDF0ED]">
+          {{ sq }}
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Assistant Response -->
+{% if answer %}
+<section class="bg-white border border-[#E3E6E3] rounded p-5">
+  <div class="pb-3 border-b border-[#EEF0EE] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+    <h2 class="text-sm font-semibold text-[#1A201D]">Verified Response</h2>
+    <span class="text-[11px] text-[#5C6660] tabular-nums">
+      Data Timestamp: {{ answer.data_timestamp }} · Mode: {{ answer.mode }}
+    </span>
+  </div>
+
+  <p class="mt-3 text-sm font-medium text-[#1A201D] leading-relaxed">{{ answer.summary }}</p>
+
+  {% if answer.key_evidence %}
+    <div class="mt-4">
+      <h3 class="text-[11px] font-semibold uppercase tracking-wider text-[#5C6660] mb-2">Supporting Evidence</h3>
+      <ul class="space-y-1.5 text-xs text-[#2E3833]">
+        {% for item in answer.key_evidence %}
+          <li class="flex items-start gap-2">
+            <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#2A6F68] shrink-0"></span>
+            <span>{{ item }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  <div class="mt-4 pt-3 border-t border-[#EEF0EE] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+    <p><strong class="text-[#143D2B]">Next Step:</strong> {{ answer.recommended_next_step }}</p>
+    {% if answer.source_references %}
+      <span class="text-[11px] text-[#6E7872]">Sources: {{ answer.source_references }}</span>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

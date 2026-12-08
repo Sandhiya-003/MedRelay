@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="mb-4">
+  <a href="{% url 'redistribution:index' %}" class="text-xs font-medium text-[#143D2B] hover:text-[#2A6F68]">
+    &larr; Back to Redistribution Opportunities
+  </a>
+</div>
+
+{% if messages %}
+  <div class="mb-4 space-y-2">
+    {% for message in messages %}
+      <div class="px-4 py-2.5 rounded border text-xs {% if message.tags == 'error' %}bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]{% else %}bg-[#F0FDF4] border-[#BBF7D0] text-[#15803D]{% endif %}">
+        {{ message }}
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<div class="mb-6 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+  <div>
+    <h1 class="text-xl font-semibold tracking-tight text-[#1A201D]">{{ page_title }}</h1>
+    <p class="mt-1 text-sm text-[#5C6660]">{{ page_subtitle }}</p>
+  </div>
+  <div class="flex items-center gap-2 self-start">
+    <span class="px-2.5 py-1 text-xs font-medium rounded border {% if proposal.arrives_before_stockout %}bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]{% else %}bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]{% endif %}">
+      {% if proposal.arrives_before_stockout %}Arrives Before Stockout{% else %}Arrives After Projected Stockout{% endif %}
+    </span>
+    <span class="px-2.5 py-1 text-xs font-medium rounded border bg-white text-[#1A201D] border-[#E3E6E3]">
+      Status: {{ proposal.get_status_display }}
+    </span>
+  </div>
+</div>
+
+<!-- AI Decision Intelligence Explanation -->
+{% include 'partials/ai_explanation_card.html' %}
+
+<!-- Explanation -->
+<section class="mb-6 bg-white border border-[#E3E6E3] rounded p-5">
+  <h2 class="text-sm font-semibold text-[#1A201D]">Recommendation Rationale</h2>
+  <p class="mt-2 text-xs text-[#2E3833] leading-relaxed">{{ proposal.explanation }}</p>
+</section>
+
+<!-- Donor vs Recipient & Transport Details -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+  <section class="bg-white border border-[#E3E6E3] rounded p-5">
+    <h2 class="text-sm font-semibold text-[#1A201D] pb-3 border-b border-[#EEF0EE]">Donor Position ({{ proposal.source_facility_id }})</h2>
+    <dl class="mt-3 space-y-2 text-xs tabular-nums">
+      <div class="flex justify-between"><dt class="text-[#5C6660]">Facility</dt><dd class="font-medium text-right">{{ proposal.source_facility.facility_name }}</dd></div>
+      <div class="flex justify-between"><dt class="text-[#5C6660]">Usable Stock</dt><dd class="font-medium">{{ proposal.donor_usable_stock }}</dd></div>
+      <div class="flex justify-between"><dt class="text-[#5C6660]">Projected Demand (Window)</dt><dd class="text-[#5C6660]">{{ proposal.donor_projected_demand }}</dd></div>
+      <div class="flex justify-between"><dt class="text-[#5C6660]">Safety Stock</dt><dd class="text-[#5C6660]">{{ proposal.donor_safety_stock }}</dd></div>
+      <div class="flex justify-between pt-2 border-t border-[#EEF0EE]"><dt class="font-medium text-[#143D2B]">Safe Transferable Surplus</dt><dd class="font-semibold text-[#143D2B]">{{ proposal.donor_transferable_surplus }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="bg-white border border-[#E3E6E3] rounded p-5">
+    <h2 class="text-sm font-semibold text-[#1A201D] pb-3 border-b border-[#EEF0EE]">Recipient Position ({{ proposal.destination_facility_id }})</h2>
+    <dl class="mt-3 space-y-2 text-xs tabular-nums">
+      <div class="flex justify-between"><dt class="text-[#5C6660]">Facility</dt><dd class="font-medium text-right">{{ proposal.destination_facility.facility_name }}</dd></div>
+      <div class="flex justify-between"><dt class="text-[#5C6660]">Available Stock</dt><dd class="font-medium">{{ proposal.recipient_available_stock }}</dd></div>
+      <div class="flex justify-between"><dt class="text-[#5C6660]">Projected Shortage (14d target)</dt><dd class="font-medium text-[#B91C1C]">{{ proposal.recipient_shortage_quantity }}</dd></div>
+      <div class="flex justify-between"><dt class="text-[#5C6660]">Estimated Stockout Date</dt><dd class="text-[#5C6660]">{{ proposal.recipient_stockout_date|date:"Y-m-d"|default:"—" }}</dd></div>
+      <div class="flex justify-between pt-2 border-t border-[#EEF0EE]"><dt class="font-medium text-[#143D2B]">Proposed Transfer Qty</dt><dd class="font-semibold text-[#143D2B]">{{ proposal.proposed_quantity }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="bg-white border border-[#E3E6E3] rounded p-5">
+    <h2 class="text-sm font-semibold text-[#1A201D] pb-3 border-b border-[#EEF0EE]">Transport &amp; Logistics</h2>
+    <dl class="mt-3 space-y-2 text-xs tabular-nums">
+      <div class="flex justify-between"><dt class="text-[#5C6660]">Route</dt><dd class="font-medium">{% if proposal.route %}{{ proposal.route.route_id }} ({{ proposal.route.get_transport_mode_display }}){% else %}Manual Review{% endif %}</dd></div>
+      <div class="flex justify-between"><dt class="text-[#5C6660]">Distance</dt><dd>{% if proposal.route %}{{ proposal.route.distance_km }} km{% else %}—{% endif %}</dd></div>
+      <div class="flex justify-between"><dt class="text-[#5C6660]">Lead Time</dt><dd>{{ proposal.estimated_lead_time_days }} day(s) ({{ proposal.estimated_transport_hours|default:"—" }} h)</dd></div>
+      <div class="flex justify-between"><dt class="text-[#5C6660]">Estimated Arrival</dt><dd class="font-medium text-[#1A201D]">{{ proposal.estimated_arrival_date|date:"Y-m-d" }}</dd></div>
+      <div class="flex justify-between pt-2 border-t border-[#EEF0EE]"><dt class="text-[#5C6660]">Estimated Cost</dt><dd class="font-medium">INR {{ proposal.estimated_transport_cost|default:"—" }}</dd></div>
+    </dl>
+  </section>
+</div>
+
+<!-- Permission-Protected Approval & Lifecycle Actions -->
+{% if perms.redistribution.change_redistributionproposal %}
+  <section class="mb-6 bg-white border border-[#E3E6E3] rounded p-5">
+    <h2 class="text-sm font-semibold text-[#1A201D] mb-3">Transfer Lifecycle Actions</h2>
+    <div class="flex flex-wrap items-center gap-3">
+      {% if proposal.status == 'proposed' %}
+        <form method="post" action="{% url 'redistribution:action' proposal.proposal_id 'approve' %}" onsubmit="return confirm('Approve redistribution proposal {{ proposal.proposal_id }}?');">
+          {% csrf_token %}
+          <button type="submit" class="px-4 py-2 text-xs font-medium rounded bg-[#143D2B] text-white hover:bg-[#0F2F21]">
+            Approve Proposal
+          </button>
+        </form>
+        <form method="post" action="{% url 'redistribution:action' proposal.proposal_id 'reject' %}" onsubmit="return confirm('Reject redistribution proposal {{ proposal.proposal_id }}?');">
+          {% csrf_token %}
+          <button type="submit" class="px-4 py-2 text-xs font-medium rounded border border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C] hover:bg-[#FEE2E2]">
+            Reject Proposal
+          </button>
+        </form>
+      {% elif proposal.status == 'approved' %}
+        <form method="post" action="{% url 'redistribution:action' proposal.proposal_id 'dispatch' %}" onsubmit="return confirm('Dispatch {{ proposal.proposed_quantity }} units? This will deduct source inventory and batch quantities.');">
+          {% csrf_token %}
+          <button type="submit" class="px-4 py-2 text-xs font-medium rounded bg-[#143D2B] text-white hover:bg-[#0F2F21]">
+            Dispatch Transfer
+          </button>
+        </form>
+        <form method="post" action="{% url 'redistribution:action' proposal.proposal_id 'cancel' %}" onsubmit="return confirm('Cancel approved proposal {{ proposal.proposal_id }}?');">
+          {% csrf_token %}
+          <button type="submit" class="px-4 py-2 text-xs font-medium rounded border border-[#E3E6E3] bg-white text-[#2E3833] hover:bg-[#F7F8F6]">
+            Cancel Transfer
+          </button>
+        </form>
+      {% elif proposal.status == 'dispatched' %}
+        <form method="post" action="{% url 'redistribution:action' proposal.proposal_id 'receive' %}" onsubmit="return confirm('Confirm receipt of {{ proposal.proposed_quantity }} units at {{ proposal.destination_facility_id }}?');">
+          {% csrf_token %}
+          <button type="submit" class="px-4 py-2 text-xs font-medium rounded bg-[#2A6F68] text-white hover:bg-[#1F5650]">
+            Confirm Receipt
+          </button>
+        </form>
+      {% else %}
+        <p class="text-xs text-[#5C6660]">No further workflow transitions available in status <strong>{{ proposal.get_status_display }}</strong>.</p>
+      {% endif %}
+    </div>
+  </section>
+{% endif %}
+
+<!-- FEFO Batch Allocations & Audit Trail -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+  <section class="bg-white border border-[#E3E6E3] rounded overflow-hidden">
+    <div class="px-5 py-3.5 border-b border-[#EEF0EE]">
+      <h2 class="text-sm font-semibold text-[#1A201D]">Selected Batches (FEFO)</h2>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-[#F7F8F6] border-b border-[#E3E6E3] text-[11px] font-semibold uppercase tracking-wider text-[#5C6660]">
+            <th class="py-2 px-4">Batch Number</th>
+            <th class="py-2 px-3 text-right">Qty</th>
+            <th class="py-2 px-3">Expiry Date</th>
+            <th class="py-2 px-4 text-right">Shelf Life @ Arrival</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#EEF0EE] text-xs tabular-nums">
+          {% for item in items %}
+            <tr>
+              <td class="py-2.5 px-4 font-medium text-[#1A201D]">{{ item.batch_number_snapshot }}</td>
+              <td class="py-2.5 px-3 text-right font-semibold">{{ item.proposed_quantity }}</td>
+              <td class="py-2.5 px-3 text-[#5C6660]">{{ item.expiry_date_snapshot|date:"Y-m-d" }}</td>
+              <td class="py-2.5 px-4 text-right">{{ item.remaining_shelf_life_days }} days</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="bg-white border border-[#E3E6E3] rounded overflow-hidden">
+    <div class="px-5 py-3.5 border-b border-[#EEF0EE]">
+      <h2 class="text-sm font-semibold text-[#1A201D]">Audit History</h2>
+    </div>
+    <ul class="divide-y divide-[#EEF0EE] text-xs">
+      {% for log in audit_logs %}
+        <li class="px-5 py-3">
+          <div class="flex items-center justify-between">
+            <span class="font-medium text-[#1A201D]">{{ log.get_event_type_display }}</span>
+            <span class="text-[11px] text-[#6E7872] tabular-nums">{{ log.created_at|date:"Y-m-d H:i" }}</span>
+          </div>
+          <p class="mt-0.5 text-[#5C6660]">{{ log.notes }}</p>
+          <p class="mt-0.5 text-[11px] text-[#6E7872]">
+            {% if log.previous_status %}{{ log.previous_status }} &rarr; {% endif %}{{ log.new_status }}
+            {% if log.actor %} · by {{ log.actor.username }}{% endif %}
+          </p>
+        </li>
+      {% empty %}
+        <li class="px-5 py-6 text-center text-[#5C6660]">No audit events recorded.</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

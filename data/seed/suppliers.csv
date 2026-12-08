@@ -1,0 +1,11 @@
+supplier_id,supplier_name,city,state,average_lead_time_days,minimum_order_quantity,supplier_status
+S001,Kaveri Pharma Distributors,Tiruchirappalli,Tamil Nadu,5,25,active
+S002,Southern Lifeline Pharma,Chennai,Tamil Nadu,4,50,active
+S003,Deccan MedSupply Pvt Ltd,Bengaluru,Karnataka,7,50,active
+S004,Coastal Cold-Chain Biologicals,Hyderabad,Telangana,6,10,active
+S005,Western Ghats Generics,Coimbatore,Tamil Nadu,3,50,active
+S006,Sunrise Critical Care Supplies,Madurai,Tamil Nadu,3,10,active
+S007,Bharat Essential Meds Corporation,Hyderabad,Telangana,9,100,active
+S008,Metro Wellness Nutraceuticals,Pune,Maharashtra,10,100,active
+S009,Pallava Respiratory Care,Chennai,Tamil Nadu,5,10,probation
+S010,Eastern Coast Medi-Logistics,Visakhapatnam,Andhra Pradesh,8,50,inactive

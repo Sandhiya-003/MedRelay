@@ -1,0 +1,16 @@
+facility_id,facility_name,facility_type,city,district,state,pincode,latitude,longitude,contact_person,operational_status
+F001,Cauvery Medical College Hospital,Medical College Hospital,Tiruchirappalli,Tiruchirappalli,Tamil Nadu,620001,10.805,78.6856,Dr. R. Meenakshi Sundaram,operational
+F002,Vaigai District Government Hospital,Government Hospital,Madurai,Madurai,Tamil Nadu,625001,9.9252,78.1198,Dr. K. Anandhi,operational
+F003,Marina Heights Private Hospital,Private Hospital,Chennai,Chennai,Tamil Nadu,600004,13.0339,80.2619,Ms. P. Deepa Raman,operational
+F004,Noyyal Medical College Hospital,Medical College Hospital,Coimbatore,Coimbatore,Tamil Nadu,641001,11.0168,76.9558,Dr. V. Selvakumar,operational
+F005,Thamirabarani Government Hospital,Government Hospital,Tirunelveli,Tirunelveli,Tamil Nadu,627001,8.7139,77.7567,Dr. M. Jeyalakshmi,operational
+F006,Palar Community Health Centre,Community Health Centre,Gudiyatham,Vellore,Tamil Nadu,632602,12.95,78.87,Dr. T. Arul Prakash,operational
+F007,Vennar Primary Health Centre,Primary Health Centre,Papanasam,Thanjavur,Tamil Nadu,614205,10.927,79.273,Ms. S. Revathi,operational
+F008,Yercaud Foothills Private Hospital,Private Hospital,Salem,Salem,Tamil Nadu,636001,11.6643,78.146,Mr. N. Karthikeyan,operational
+F009,Bhavani Riverside Government Hospital,Government Hospital,Erode,Erode,Tamil Nadu,638001,11.341,77.7172,Dr. L. Saravanan,operational
+F010,Nagercoil Seashore Community Health Centre,Community Health Centre,Nagercoil,Kanyakumari,Tamil Nadu,629001,8.1833,77.4119,Dr. A. Merlin Rose,operational
+F011,Arunai Hills Primary Health Centre,Primary Health Centre,Tiruvannamalai,Tiruvannamalai,Tamil Nadu,606601,12.2253,79.0747,Ms. D. Poongodi,operational
+F012,Harbour City Private Hospital,Private Hospital,Thoothukudi,Thoothukudi,Tamil Nadu,628001,8.7642,78.1348,Mr. J. Antony Raj,operational
+F013,Ridge View Community Health Centre,Community Health Centre,Oddanchatram,Dindigul,Tamil Nadu,624619,10.48,77.75,Dr. P. Kalaiselvi,operational
+F014,Pennaiyar Government Medical College Hospital,Medical College Hospital,Cuddalore,Cuddalore,Tamil Nadu,607001,11.748,79.7714,Dr. G. Rajendran,operational
+F015,Sethu Primary Health Centre,Primary Health Centre,Paramakudi,Ramanathapuram,Tamil Nadu,623707,9.544,78.592,Ms. R. Thenmozhi,limited_operations
